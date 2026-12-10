@@ -151,6 +151,7 @@ export function collectEntityIds(config, deviceEntityIds = []) {
   add(config.entity);
   add(config.camera);
   add(config.zone_entity);
+  add(config.progress_entity);
   deviceEntityIds.forEach(add);
 
   const rowLists = [

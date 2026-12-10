@@ -122,4 +122,10 @@ describe('collectEntityIds', () => {
       collectEntityIds({ entity: 'lawn_mower.m', zone_entity: 'input_select.z' }),
     ).toContain('input_select.z');
   });
+
+  it('tracks a configured progress_entity', () => {
+    expect(
+      collectEntityIds({ entity: 'lawn_mower.m', progress_entity: 'sensor.p' }),
+    ).toContain('sensor.p');
+  });
 });

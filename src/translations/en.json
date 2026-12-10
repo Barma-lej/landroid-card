@@ -70,7 +70,8 @@
     "unavailable_mode_hidden": "Hide the card",
     "show_zone": "Show Zone Selector",
     "show_fan_speed": "Show Fan Speed Selector",
-    "zone_entity": "Zone entity (optional, autodetected for Landroid)"
+    "zone_entity": "Zone entity (optional, autodetected for Landroid)",
+    "progress_entity": "Progress entity (optional, autodetected for Landroid)"
   },
   "error": {
     "missing_entity": "Specifying entity is required!",

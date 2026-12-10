@@ -279,3 +279,37 @@ describe('status spinner (#7)', () => {
     expect(root.querySelector('.status ha-spinner')).not.toBeNull();
   });
 });
+
+describe('progress entity', () => {
+  const progressHass = () =>
+    makeHass({
+      states: {
+        [MOWER]: makeState(MOWER, 'mowing', { friendly_name: 'Mower' }),
+        'sensor.m_progress': makeState('sensor.m_progress', '40'),
+        'sensor.custom_progress': makeState('sensor.custom_progress', '75'),
+      },
+      entities: {
+        [MOWER]: { entity_id: MOWER, device_id: 'dev1' },
+        'sensor.m_progress': {
+          entity_id: 'sensor.m_progress',
+          device_id: 'dev1',
+          translation_key: 'daily_progress',
+        },
+      },
+    });
+
+  it('autodetects the daily_progress sensor of the device', () => {
+    const card = makeCard({}, progressHass());
+    expect(card.progressEntity?.entity_id).toBe('sensor.m_progress');
+  });
+
+  it('prefers a configured progress_entity', () => {
+    const card = makeCard({ progress_entity: 'sensor.custom_progress' }, progressHass());
+    expect(card.progressEntity?.entity_id).toBe('sensor.custom_progress');
+  });
+
+  it('is undefined without a progress sensor', () => {
+    const card = makeCard({}, deviceHass());
+    expect(card.progressEntity).toBeUndefined();
+  });
+});
