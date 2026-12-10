@@ -10,17 +10,21 @@
     "return_to_base": "Return to Base",
     "set_fan_speed": "Fan Speed",
     "locate": "Locate",
-    "clean_spot": "Clean Spot"
+    "clean_spot": "Clean Spot",
+    "select_zone": "Zone",
+    "turn_on": "Turn on"
   },
   "attr": {
     "next_scheduled_start": "Next scheduled start",
     "party_mode": "Party Mode",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Battery"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid card allows you to control your robot lawnmower and vacuum cleaner.",
-    "not_available": "Robot is not available"
+    "not_available": "Robot is not available",
+    "winter_storage": "Winter storage"
   },
   "editor": {
     "image_left": "Image on the left",
@@ -60,10 +64,22 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template",
+    "unavailable_mode": "When unavailable",
+    "unavailable_mode_message": "Show a message",
+    "unavailable_mode_winter": "Winter mode (greyed out)",
+    "unavailable_mode_hidden": "Hide the card",
+    "show_zone": "Show Zone Selector",
+    "show_fan_speed": "Show Fan Speed Selector",
+    "zone_entity": "Zone entity (optional, autodetected for Landroid)",
+    "tab_actions": "Actions",
+    "actions_note": "Override what the standard toolbar buttons do. \"Default action\" keeps the built-in behaviour.",
+    "progress_entity": "Progress entity (optional, autodetected for Landroid)"
   },
   "error": {
-    "missing_entity": "Specifying entity is required!"
+    "missing_entity": "Specifying entity is required!",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "WARNING: 'actions' is reserved to override default actions for existing buttons. If your intention was to add additional actions, use the 'shortcuts' option instead."

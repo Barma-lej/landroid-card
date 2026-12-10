@@ -10,17 +10,21 @@
     "return_to_base": "Ritorna alla base",
     "set_fan_speed": "Velocità ventola",
     "locate": "Trova",
-    "clean_spot": "Pulisci zona"
+    "clean_spot": "Pulisci zona",
+    "select_zone": "Zona",
+    "turn_on": "Accendi"
   },
   "attr": {
     "next_scheduled_start": "Prossimo inizio programmato",
     "party_mode": "Modalità Party",
-    "zone": "Zona"
+    "zone": "Zona",
+    "battery": "Batteria"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid card vi permette di controllare il vostro robot tagliaerba e l'aspiratore.",
-    "not_available": "Robot non disponibile"
+    "not_available": "Robot non disponibile",
+    "winter_storage": "Rimessaggio invernale"
   },
   "editor": {
     "image_left": "Immagine a sinistra",
@@ -31,6 +35,8 @@
     "image_ha": "Home Assistant (standard, animata)",
     "image_default": "Integrata (Landroid)",
     "image_custom": "Immagine personalizzata",
+    "camera_controls": "Mostra controlli",
+    "camera_muted": "Muto",
     "compact_view": "Vista compatta",
     "compact_view_aria_label_on": "Attiva vista compatta",
     "compact_view_aria_label_off": "Disattiva vista compatta",
@@ -58,10 +64,22 @@
     "tab_stats": "Indicatori",
     "add_stat": "Aggiungi indicatore",
     "stat_editor_title": "Editor indicatori",
-    "card_entities_note": "Seleziona le entità da visualizzare. Lascia vuoto per i valori predefiniti."
+    "card_entities_note": "Seleziona le entità da visualizzare. Lascia vuoto per i valori predefiniti.",
+    "template": "Modello",
+    "unavailable_mode": "Quando non disponibile",
+    "unavailable_mode_message": "Mostra un messaggio",
+    "unavailable_mode_winter": "Modalità inverno (in grigio)",
+    "unavailable_mode_hidden": "Nascondi la scheda",
+    "show_zone": "Mostra selettore zona",
+    "show_fan_speed": "Mostra selettore velocità ventola",
+    "zone_entity": "Entità zona (opzionale, rilevata automaticamente per Landroid)",
+    "tab_actions": "Azioni",
+    "actions_note": "Sovrascrive il comportamento dei pulsanti standard della toolbar. \"Azione predefinita\" mantiene il comportamento integrato.",
+    "progress_entity": "Entità avanzamento (opzionale, rilevata automaticamente per Landroid)"
   },
   "error": {
-    "missing_entity": "Entità mancante!"
+    "missing_entity": "Entità mancante!",
+    "entity_not_found": "Entità non trovata: {entity}"
   },
   "warning": {
     "actions_array": "ATTENZIONE: 'azioni' è riservato alla modifica delle azioni predefinite per i pulsanti esistenti. Se vuoi aggiungere azioni, usa invece l'opzione scorciatoie."

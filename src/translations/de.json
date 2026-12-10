@@ -8,19 +8,23 @@
     "start": "Start",
     "stop": "Stop",
     "return_to_base": "Zurück zur Basis",
-    "set_fan_speed": "Lüftergeschwindigkeit",
+    "set_fan_speed": "Saugstärke",
     "locate": "Finden",
-    "clean_spot": "Spot reinigen"
+    "clean_spot": "Spot reinigen",
+    "select_zone": "Zone",
+    "turn_on": "Einschalten"
   },
   "attr": {
     "next_scheduled_start": "Nächster Mähstart",
     "party_mode": "Party Modus",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Akku"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid Card ermöglicht es Ihnen, Ihren Mähroboter und Staubsauger zu steuern.",
-    "not_available": "Robot ist nicht verfügbar"
+    "not_available": "Robot ist nicht verfügbar",
+    "winter_storage": "Winterlager"
   },
   "editor": {
     "image_left": "Bild links",
@@ -60,10 +64,22 @@
     "tab_stats": "Kennzahlen",
     "add_stat": "Kennzahl hinzufügen",
     "stat_editor_title": "Kennzahlen-Editor",
-    "card_entities_note": "Entitäten zum Anzeigen auswählen. Leer lassen für Standardwerte."
+    "card_entities_note": "Entitäten zum Anzeigen auswählen. Leer lassen für Standardwerte.",
+    "template": "Vorlage",
+    "unavailable_mode": "Wenn nicht verfügbar",
+    "unavailable_mode_message": "Meldung anzeigen",
+    "unavailable_mode_winter": "Wintermodus (ausgegraut)",
+    "unavailable_mode_hidden": "Karte ausblenden",
+    "show_zone": "Zonenauswahl anzeigen",
+    "show_fan_speed": "Saugstärke-Auswahl anzeigen",
+    "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)",
+    "tab_actions": "Aktionen",
+    "actions_note": "Überschreibt das Verhalten der Standard-Schaltflächen. „Standardaktion“ behält das eingebaute Verhalten bei.",
+    "progress_entity": "Fortschritts-Entität (optional, bei Landroid automatisch erkannt)"
   },
   "error": {
-    "missing_entity": "Angabe der Entität erforderlich"
+    "missing_entity": "Angabe der Entität erforderlich",
+    "entity_not_found": "Entität nicht gefunden: {entity}"
   },
   "warning": {
     "actions_array": "WARNUNG: 'actions' ist reserviert, um Standardaktionen für vorhandene Schaltflächen zu überschreiben. Wenn Sie zusätzliche Aktionen hinzufügen wollten, verwenden Sie stattdessen die Option 'shortcuts'."

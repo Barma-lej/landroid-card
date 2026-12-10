@@ -3,11 +3,12 @@ import { fireEvent } from 'custom-card-helpers';
 import { defaultConfig } from './defaults';
 import { CARD_MAP, DEVICE_CLASS_MAP, SUPPORTED_DOMAINS, STATE_UNAVAILABLE } from './constants';
 import style from './style-editor';
-import localize from './localize';
+import localize, { setLanguageFromHass } from './localize';
 import './elements/lc-stats-editor';
 import './elements/lc-sub-element-editor';
 import './elements/lc-shortcuts-editor';
 import './elements/lc-shortcut-sub-element-editor';
+import './elements/lc-actions-editor';
 
 // mdi:tune
 const GENERAL_ICON =
@@ -30,6 +31,10 @@ const SETTINGS_ICON =
 // mdi:button-pointer
   const BUTTONS_ICON =
   'M20 20.5C20 21.3 19.3 22 18.5 22H13C12.6 22 12.3 21.9 12 21.6L8 17.4L8.7 16.6C8.9 16.4 9.2 16.3 9.5 16.3H9.7L12 18V9C12 8.4 12.4 8 13 8S14 8.4 14 9V13.5L15.2 13.6L19.1 15.8C19.6 16 20 16.6 20 17.1V20.5M20 2H4C2.9 2 2 2.9 2 4V12C2 13.1 2.9 14 4 14H8V12H4V4H20V12H18V14H20C21.1 14 22 13.1 22 12V4C22 2.9 21.1 2 20 2Z';
+
+// mdi:gesture-tap
+const ACTIONS_ICON =
+  'M10,9A1,1 0 0,1 11,8A1,1 0 0,1 12,9V13.47L13.21,13.6L18.15,15.79C18.68,16.03 19,16.56 19,17.14V21.5C18.97,22.32 18.32,22.97 17.5,23H11C10.62,23 10.26,22.85 10,22.57L5.1,18.37L5.84,17.6C6.03,17.39 6.3,17.28 6.58,17.28H6.8L10,19V9M11,5A4,4 0 0,1 15,9C15,10.5 14.2,11.77 13,12.46V11.24C13.61,10.69 14,9.89 14,9A3,3 0 0,0 11,6A3,3 0 0,0 8,9C8,9.89 8.39,10.69 9,11.24V12.46C7.8,11.77 7,10.5 7,9A4,4 0 0,1 11,5Z';
 
 export default class LandroidCardEditor extends LitElement {
   static get styles() {
@@ -527,6 +532,11 @@ export default class LandroidCardEditor extends LitElement {
     fireEvent(this, 'config-changed', { config: this.config });
   };
 
+  willUpdate(changedProps) {
+    super.willUpdate?.(changedProps);
+    if (changedProps.has('hass')) setLanguageFromHass(this.hass);
+  }
+
   render() {
     if (!this.hass || !this.config) return nothing;
 
@@ -603,6 +613,19 @@ export default class LandroidCardEditor extends LitElement {
         selector: { number: { min: 1, max: 8, step: 1, mode: 'box' } },
       },
       {
+        name: 'unavailable_mode',
+        selector: {
+          select: {
+            mode: 'dropdown',
+            options: [
+              { value: 'message', label: localize('editor.unavailable_mode_message') },
+              { value: 'winter', label: localize('editor.unavailable_mode_winter') },
+              { value: 'hidden', label: localize('editor.unavailable_mode_hidden') },
+            ],
+          },
+        },
+      },
+      {
         name: '',
         type: 'expandable',
         title: localize('editor.tab_general'),
@@ -618,9 +641,31 @@ export default class LandroidCardEditor extends LitElement {
               { name: 'show_status', selector: { boolean: {} } },
               { name: 'show_toolbar', selector: { boolean: {} } },
               { name: 'show_edgecut', selector: { boolean: {} } },
+              { name: 'show_zone', selector: { boolean: {} } },
+              { name: 'show_fan_speed', selector: { boolean: {} } },
               { name: 'compact_view', selector: { boolean: {} } },
             ],
           },
+          ...((this.config.show_zone ?? defaultConfig.show_zone)
+            ? [
+                {
+                  name: 'zone_entity',
+                  selector: { entity: { domain: ['select', 'input_select'] } },
+                  required: false,
+                },
+              ]
+            : []),
+          ...((this.config.show_toolbar ?? defaultConfig.show_toolbar)
+            ? [
+                {
+                  name: 'progress_entity',
+                  selector: {
+                    entity: { domain: ['sensor', 'number', 'input_number'] },
+                  },
+                  required: false,
+                },
+              ]
+            : []),
         ],
       },
     ];
@@ -634,6 +679,8 @@ export default class LandroidCardEditor extends LitElement {
       image_source: this._imageSource,
       camera_view: this.config.camera_view ?? defaultConfig.camera_view,
       image_size: this.config.image_size ?? defaultConfig.image_size,
+      unavailable_mode:
+        this.config.unavailable_mode ?? defaultConfig.unavailable_mode,
     };
 
     // Проставляем дефолтные значения булевым флагам, чтобы переключатели не были "пустыми"
@@ -646,6 +693,8 @@ export default class LandroidCardEditor extends LitElement {
       'show_status',
       'show_toolbar',
       'show_edgecut',
+      'show_zone',
+      'show_fan_speed',
       'compact_view',
     ];
     for (const key of booleans) {
@@ -718,6 +767,18 @@ export default class LandroidCardEditor extends LitElement {
           </div>
         </ha-expansion-panel>
 
+        <!-- Блок Actions: переопределение стандартных кнопок -->
+        <ha-expansion-panel .header=${localize('editor.tab_actions')} outlined>
+          <ha-svg-icon slot="leading-icon" .path=${ACTIONS_ICON}></ha-svg-icon>
+          <div class="content" style="padding-top: 8px;">
+            <lc-actions-editor
+              .hass=${this.hass}
+              .config=${this.config}
+              @actions-changed=${this._handleActionsChanged}
+            ></lc-actions-editor>
+          </div>
+        </ha-expansion-panel>
+
         <ha-expansion-panel .header=${localize('editor.tab_info')} outlined>
           <ha-svg-icon slot="leading-icon" .path=${INFO_ICON}></ha-svg-icon>
           ${this.renderEntityList('info_card')}
@@ -767,6 +828,20 @@ export default class LandroidCardEditor extends LitElement {
     }
     fireEvent(this, 'config-changed', { config: this.config });
   }
+
+  /**
+   * `actions-changed` от lc-actions-editor: пустое значение удаляет ключ.
+   *
+   * @param {CustomEvent} ev - detail.value: actions object or undefined.
+   */
+  _handleActionsChanged = (ev) => {
+    ev.stopPropagation();
+    const newConfig = { ...this.config };
+    if (ev.detail?.value) newConfig.actions = ev.detail.value;
+    else delete newConfig.actions;
+    this.config = newConfig;
+    fireEvent(this, 'config-changed', { config: this.config });
+  };
 
   setConfigValue(key, value) {
     const newConfig = { ...this.config };

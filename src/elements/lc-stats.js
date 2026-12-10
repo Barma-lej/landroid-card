@@ -1,4 +1,10 @@
 import { LitElement, html, nothing, css } from 'lit';
+import {
+  buildStatTemplate,
+  clickOnActivationKey,
+  rowEntityId,
+  statKey,
+} from '../helpers';
 
 class LandroidStats extends LitElement {
   static get properties() {
@@ -16,12 +22,12 @@ class LandroidStats extends LitElement {
         display: contents;
       }
       .stats {
-        border-top: 1px solid var(--lc-divider-color);
+        border-top: 1px solid var(--_lc-divider-color);
         display: flex;
         flex-direction: row;
         justify-content: space-evenly;
-        padding: var(--lc-spacing) 2px;
-        color: var(--lc-secondary-text-color);
+        padding: var(--_lc-spacing) 2px;
+        color: var(--_lc-secondary-text-color);
         overflow: clip;
       }
       .stats-block {
@@ -30,17 +36,21 @@ class LandroidStats extends LitElement {
         cursor: pointer;
         padding: 4px 2px;
         text-align: center;
-        border-right: 1px solid var(--lc-divider-color);
+        border-right: 1px solid var(--_lc-divider-color);
         flex-grow: 1;
+      }
+      .stats-block:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
       }
       .stats-block:last-of-type {
         border-right: 0px;
       }
       .stats-value {
-        color: var(--lc-primary-text-color);
+        color: var(--_lc-primary-text-color);
       }
       .stats-title {
-        color: var(--lc-secondary-text-color);
+        color: var(--_lc-secondary-text-color);
         font-size: 12px;
         text-transform: capitalize;
       }
@@ -53,6 +63,13 @@ class LandroidStats extends LitElement {
     this._unsubscribes = new Map();
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    // Подписки снимаются в disconnectedCallback — при возврате в DOM
+    // (смена вкладки, перестройка дашборда) подписываемся заново.
+    this._updateSubscriptions();
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
     this._cleanupSubscriptions();
@@ -60,11 +77,15 @@ class LandroidStats extends LitElement {
 
   _cleanupSubscriptions() {
     for (const unsubPromise of this._unsubscribes.values()) {
-      unsubPromise.then((unsub) => {
-        if (typeof unsub === 'function') unsub();
-      });
+      this._unsubscribe(unsubPromise);
     }
     this._unsubscribes.clear();
+  }
+
+  _unsubscribe(unsubPromise) {
+    unsubPromise.then((unsub) => {
+      if (typeof unsub === 'function') unsub();
+    });
   }
 
   updated(changedProperties) {
@@ -109,38 +130,35 @@ class LandroidStats extends LitElement {
     const activeKeys = new Set();
 
     items.forEach((item, index) => {
-      const entityId = item.entity || item.entity_id;
-      const template = item.template || item.value_template;
-      // Включаем группу состояния в ключ!
-      const key = `${group}_${entityId || 'stat'}_${index}`;
+      const template = buildStatTemplate(item);
+      // Ключ включает группу, сущность, атрибут и сам шаблон:
+      // любая правка в редакторе создаёт новую подписку
+      const key = statKey(group, index, item);
       activeKeys.add(key);
 
       if (!template) return;
-
-      // Если подписка уже существует именно для этой группы — не трогаем
       if (this._unsubscribes.has(key)) return;
 
-      const entityState = entityId ? this.hass.states[entityId] : null;
-      const val = item.attribute && entityState?.attributes
-        ? entityState.attributes[item.attribute]
-        : entityState?.state;
-
-      const unsubPromise = this.hass.connection.subscribeMessage(
-        (msg) => {
-          this._rendered = {
-            ...this._rendered,
-            [key]: msg.result,
-          };
-        },
-        {
-          type: 'render_template',
-          template: template,
-          variables: {
-            value: val,
-            entity: entityId,
+      // value подставляется на стороне HA (states()/state_attr()),
+      // поэтому HA сам отслеживает сенсор и присылает новый результат
+      const unsubPromise = this.hass.connection
+        .subscribeMessage(
+          (msg) => {
+            this._rendered = {
+              ...this._rendered,
+              [key]: msg.result,
+            };
           },
-        }
-      );
+          {
+            type: 'render_template',
+            template,
+            variables: { entity: rowEntityId(item) ?? null },
+          },
+        )
+        .catch((err) => {
+          console.warn('LANDROID-CARD: stats template failed:', err);
+          return null;
+        });
 
       this._unsubscribes.set(key, unsubPromise);
     });
@@ -148,9 +166,7 @@ class LandroidStats extends LitElement {
     // Отписываемся от элементов, которые перестали показываться (включая старую группу)
     for (const [key, unsubPromise] of this._unsubscribes.entries()) {
       if (!activeKeys.has(key)) {
-        unsubPromise.then((unsub) => {
-          if (typeof unsub === 'function') unsub();
-        });
+        this._unsubscribe(unsubPromise);
         this._unsubscribes.delete(key);
       }
     }
@@ -175,10 +191,10 @@ class LandroidStats extends LitElement {
     return html`
       <div class="stats">
         ${items.map((item, index) => {
-          const entityId = item.entity || item.entity_id;
+          const entityId = rowEntityId(item);
           const template = item.template || item.value_template;
           // Ключ полностью совпадает с ключом подписки
-          const key = `${group}_${entityId || 'stat'}_${index}`;
+          const key = statKey(group, index, item);
           const title = item.name ?? item.subtitle ?? '';
           const unit = item.unit || '';
 
@@ -195,7 +211,10 @@ class LandroidStats extends LitElement {
             <div
               class="stats-block"
               data-entity-id=${entityId || ''}
+              role=${entityId ? 'button' : nothing}
+              tabindex=${entityId ? '0' : nothing}
               @click=${() => this._handleMore(entityId)}
+              @keydown=${clickOnActivationKey}
             >
               <ha-ripple></ha-ripple>
               <span class="stats-value">${displayValue} ${unit}</span>

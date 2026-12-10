@@ -67,11 +67,11 @@ export class LandroidShortcutSubElementEditor extends LitElement {
   _computeLabelCallback = (schema) => {
     switch (schema.name) {
       case 'name':
-        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.name') || 'Название';
+        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.name') || 'Name';
       case 'icon':
-        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.icon') || 'Иконка';
+        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.icon') || 'Icon';
       case 'action':
-        return this.hass?.localize?.('ui.panel.lovelace.editor.action-editor.actions') || 'Действие';
+        return this.hass?.localize?.('ui.panel.lovelace.editor.action-editor.actions') || 'Action';
       default:
         return schema.name;
     }
@@ -151,7 +151,7 @@ export class LandroidShortcutSubElementEditor extends LitElement {
       <div class="ha-header-bar">
         <ha-icon-button
           class="back-btn"
-          .title=${this.hass?.localize?.('ui.common.back') || 'Назад'}
+          .title=${this.hass?.localize?.('ui.common.back') || 'Back'}
           @click=${() =>
             this.dispatchEvent(
               new CustomEvent('go-back', { bubbles: true, composed: true })

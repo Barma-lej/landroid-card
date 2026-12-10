@@ -21,37 +21,81 @@ import { DEFAULT_LANG } from './defaults';
 
 var languages = { cs, da, de, en, et, es, fr, hu, it, nl, pl, ru, sl, sv };
 
+let currentLanguage = null;
+
+/**
+ * Normalises a language code to one of the bundled translations.
+ * 'de-DE' → 'de', '"en-US"' → 'en' (Vivaldi stores quotes), 'xx' → null.
+ *
+ * @param {string|undefined|null} raw
+ * @return {string|null}
+ */
+export function normalizeLanguage(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const lang = raw.replace(/['"]+/g, '').split(/[-_]/)[0].toLowerCase();
+  return lang in languages ? lang : null;
+}
+
+/**
+ * Sets the language from Home Assistant (`hass.locale.language`, then
+ * `hass.language`). Called by the card and the editor whenever hass changes,
+ * so the card follows the user's HA profile, not the browser.
+ *
+ * @param {Object|undefined} hass
+ * @return {void}
+ */
+export function setLanguageFromHass(hass) {
+  const lang =
+    normalizeLanguage(hass?.locale?.language) ||
+    normalizeLanguage(hass?.language);
+  if (lang) currentLanguage = lang;
+}
+
+/**
+ * Returns the active language code.
+ * Order: HA profile (setLanguageFromHass) → localStorage → browser → 'en'.
+ *
+ * @return {string}
+ */
+export function getLanguage() {
+  if (currentLanguage) return currentLanguage;
+  let stored;
+  try {
+    stored = globalThis.localStorage?.getItem('selectedLanguage');
+  } catch {
+    // localStorage может быть недоступен (приватный режим, sandbox)
+  }
+  return (
+    normalizeLanguage(stored) ||
+    normalizeLanguage(globalThis.navigator?.language) ||
+    DEFAULT_LANG
+  );
+}
+
+function lookup(lang, section, key) {
+  const value = languages[lang]?.[section]?.[key];
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+/**
+ * Translates `section.key`. Falls back to English, then to an empty string,
+ * so `localize('x.y') || 'Fallback'` works as expected.
+ *
+ * @param {string} string - Key in the form 'section.key'.
+ * @param {string} [search] - Placeholder to replace, e.g. '{entity}'.
+ * @param {string} [replace] - Replacement value.
+ * @return {string}
+ */
 export default function localize(string, search, replace) {
-  const [section, key] = string.toLowerCase().split('.');
-  const langStored = localStorage.getItem('selectedLanguage');
+  const [section, key] = String(string).toLowerCase().split('.');
 
-  // Извлекаем чистый код языка, удаляя кавычки перед split('-') 
-  // Это важно для Vivaldi, где localStorage может вернуть '"en-US"'
-  const rawLang = (langStored || navigator.language || DEFAULT_LANG)
-    .replace(/['"]+/g, '')
-    .split('-')[0]
-    .replace('_', '-');
+  const translated =
+    lookup(getLanguage(), section, key) ?? lookup(DEFAULT_LANG, section, key);
 
-  // Проверяем, поддерживается ли язык. Если нет — откатываемся на дефолтный
-  const lang = (rawLang in languages) ? rawLang : DEFAULT_LANG;
+  if (translated === undefined) return '';
 
-  let translated;
-
-  // Безопасное обращение к объектам без try-catch
-  if (languages[lang] && languages[lang][section] && languages[lang][section][key]) {
-    translated = languages[lang][section][key];
-  } else if (languages[DEFAULT_LANG] && languages[DEFAULT_LANG][section] && languages[DEFAULT_LANG][section][key]) {
-    // Fallback на английский, если ключа нет в текущем языке
-    translated = languages[DEFAULT_LANG][section][key];
-  } else {
-    // Если ключа нет даже в дефолтном языке, возвращаем сам ключ
-    translated = key;
+  if (search !== undefined && replace !== undefined) {
+    return translated.replace(search, replace);
   }
-
-  // Обработка параметров search/replace
-  if (translated !== key && search !== undefined && replace !== undefined) {
-    translated = translated.replace(search, replace);
-  }
-
   return translated;
 }

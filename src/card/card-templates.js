@@ -4,7 +4,11 @@
 
 import { html, nothing } from 'lit';
 import * as consts from '../constants';
-import { isObject, wifiStrengthToQuality } from '../helpers';
+import {
+  clickOnActivationKey,
+  isObject,
+  wifiStrengthToQuality,
+} from '../helpers';
 import localize from '../localize';
 
 /**
@@ -37,6 +41,16 @@ export function renderCardName(card) {
 export function renderCardStatus(card) {
   if (!card.showStatus) return nothing;
 
+  // Зимнее хранение: вместо «Недоступно» — спокойная подпись
+  if (card.isWinter) {
+    const winterStatus = localize('common.winter_storage');
+    return html`
+      <div class="status" title=${winterStatus}>
+        <span class="status-text status-winter">${winterStatus}</span>
+      </div>
+    `;
+  }
+
   const state = card.entity?.state;
   const domain = card.domain || card.entity?.entity_id?.split('.')[0];
   const states = consts.DOMAIN_STATES[domain] || consts.COMMON_STATES;
@@ -47,10 +61,13 @@ export function renderCardStatus(card) {
   const lockMode = card.getEntityByTranslationKey(consts.TK_SWITCH_LOCK);
   const errorSensor = card.getEntityByTranslationKey(consts.TK_SENSOR_ERROR);
 
+  // unknown/unavailable — нет данных об ошибке, а не ошибка
   const hasError =
     isObject(errorSensor) &&
+    !!errorSensor.state &&
     errorSensor.state !== 'no_error' &&
-    errorSensor.state !== consts.STATE_UNAVAILABLE;
+    errorSensor.state !== consts.STATE_UNAVAILABLE &&
+    errorSensor.state !== consts.STATE_UNKNOWN;
 
   let localizedStatus = card.hass.formatEntityState(card.entity) || 'Unknown';
 
@@ -105,10 +122,9 @@ export function renderCardStatus(card) {
       <span class="status-text ${hasError ? 'status-error' : ''}"
         >${localizedStatus}</span
       >
-      <ha-circular-progress
-        .indeterminate=${card.requestInProgress}
-        size="small"
-      ></ha-circular-progress>
+      ${card.requestInProgress
+        ? html`<ha-spinner size="tiny" aria-busy="true"></ha-spinner>`
+        : nothing}
     </div>
   `;
 }
@@ -159,7 +175,12 @@ export function renderTipButton(card, cardType) {
   return html`
     <div
       class="tip"
+      role="button"
+      tabindex="0"
+      aria-label=${`${title}: ${state}`}
+      aria-expanded=${card._activeCard === cardType ? 'true' : 'false'}
       @click=${card._toggleCardVisibility}
+      @keydown=${clickOnActivationKey}
       data-card-type=${cardType}
     >
       <ha-ripple></ha-ripple>

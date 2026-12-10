@@ -1,11 +1,18 @@
 import { LitElement, html } from 'lit';
-import localize from './localize';
+import localize, { getLanguage, setLanguageFromHass } from './localize';
 import styles from './styles';
 import { version } from '../package.json';
 import './landroid-card-editor';
-import { getEntityDomain, isSupportedEntity } from './helpers';
+import {
+  ZONE_ENTITY_DOMAINS,
+  buildToolbarSelectors,
+  clickOnActivationKey,
+  collectEntityIds,
+  getEntityDomain,
+  isSupportedEntity,
+} from './helpers';
 import * as consts from './constants';
-import { DEFAULT_LANG, defaultConfig } from './defaults';
+import { defaultConfig } from './defaults';
 import LandroidCardEditor from './landroid-card-editor';
 import { ActionsMixin } from './card/actions-mixin';
 import { DiscoveryMixin } from './card/discovery-mixin';
@@ -20,23 +27,6 @@ import './elements/lc-toolbar';
 import './elements/lc-stats';
 
 const editorName = 'landroid-card-editor';
-const ALLOWED_LANGS = [
-  'en',
-  'de',
-  'ru',
-  'fr',
-  'es',
-  'nl',
-  'pl',
-  'it',
-  'hu',
-  'cs',
-  'da',
-  'sv',
-  'et',
-  'sl',
-];
-
 customElements.define(editorName, LandroidCardEditor);
 
 console.info(
@@ -61,7 +51,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       config: Object,
       requestInProgress: Boolean,
       showSettingsCard: Boolean,
-      _entityIds: Array,
+      preview: { type: Boolean },
       _activeCard: String,
       _resolvedImage: { type: String, state: true },
       _haStateImageReady: Boolean,
@@ -114,7 +104,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {object|undefined} The entity object from the Home Assistant state, or undefined if the entity does not exist.
    */
   get entity() {
-    return this.hass?.states[this.config.entity] || undefined;
+    return this.hass?.states?.[this.config?.entity] || undefined;
   }
 
   /**
@@ -131,16 +121,8 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @example 'en' for English, 'nl' for Dutch, etc.
    */
   get lang() {
-    const storedLanguage = localStorage.getItem('selectedLanguage');
-    const rawLang = (
-      this.hass?.locale?.language ||
-      storedLanguage ||
-      DEFAULT_LANG
-    )
-      .split('-')[0]
-      .toLowerCase();
-
-    return ALLOWED_LANGS.includes(rawLang) ? rawLang : DEFAULT_LANG;
+    setLanguageFromHass(this.hass);
+    return getLanguage();
   }
 
   /**
@@ -150,7 +132,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get RTL() {
     const langTranslations =
-      this.hass.translationMetadata.translations[this.lang];
+      this.hass?.translationMetadata?.translations?.[
+        this.hass?.locale?.language ?? this.hass?.language
+      ];
     return langTranslations?.isRTL ? 'rtl' : 'ltr';
   }
 
@@ -215,6 +199,79 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * Whether to show the zone selector on the toolbar.
+   *
+   * @return {boolean}
+   */
+  get showZone() {
+    return this.config?.show_zone ?? defaultConfig.show_zone;
+  }
+
+  /**
+   * Whether to show the fan (suction) speed selector on the toolbar.
+   *
+   * @return {boolean}
+   */
+  get showFanSpeed() {
+    return this.config?.show_fan_speed ?? defaultConfig.show_fan_speed;
+  }
+
+  /**
+   * Zone selector entity: `zone_entity` from the config, otherwise the
+   * device's select entity with translation_key 'zone' (Landroid Cloud).
+   *
+   * @return {Object|undefined} State object.
+   */
+  get zoneEntity() {
+    const configured = this.config?.zone_entity;
+    if (configured) return this.hass?.states?.[configured];
+
+    const found = this._deviceEntities.find(
+      (e) =>
+        e.translation_key === consts.TK_SELECT_ZONE &&
+        ZONE_ENTITY_DOMAINS.includes(getEntityDomain(e.entity_id)),
+    );
+    return found ? this.hass.states[found.entity_id] : undefined;
+  }
+
+  /**
+   * Daily progress entity for the toolbar progress bar: `progress_entity`
+   * from the config, otherwise the device's sensor with translation_key
+   * 'daily_progress' (Landroid Cloud).
+   *
+   * @return {Object|undefined} State object.
+   */
+  get progressEntity() {
+    const configured = this.config?.progress_entity;
+    if (configured) return this.hass?.states?.[configured];
+    return this.getEntityByTranslationKey(consts.TK_SENSOR_DAILY_PROGRESS);
+  }
+
+  /**
+   * Zone and fan speed selectors for the toolbar.
+   *
+   * @return {Array<Object>}
+   */
+  get toolbarSelectors() {
+    const hass = this.hass;
+    return buildToolbarSelectors({
+      zoneEntity: this.zoneEntity,
+      mainEntity: this.entity,
+      showZone: this.showZone,
+      showFanSpeed: this.showFanSpeed,
+      labels: {
+        zone: localize('attr.zone'),
+        fan_speed: localize('action.set_fan_speed'),
+      },
+      formatZone: (stateObj, option) =>
+        hass?.formatEntityState?.(stateObj, option) || option,
+      formatFanSpeed: (stateObj, speed) =>
+        hass?.formatEntityAttributeValue?.(stateObj, 'fan_speed', speed) ||
+        speed,
+    });
+  }
+
+  /**
    * Returns whether or not to show the toolbar on the card.
    * If the user has not specified the 'show_toolbar' option in the config,
    * this function returns default value.
@@ -224,6 +281,68 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get showToolbar() {
     return this.config?.show_toolbar ?? defaultConfig.show_toolbar;
+  }
+
+  /**
+   * How the card behaves when the main entity is unavailable:
+   * 'message' — short "Robot is not available" notice (default);
+   * 'winter' — full layout, greyed-out image, disabled controls;
+   * 'hidden' — the card is hidden on the dashboard.
+   *
+   * @return {string}
+   */
+  get unavailableMode() {
+    const mode = this.config?.unavailable_mode;
+    return consts.UNAVAILABLE_MODES.includes(mode)
+      ? mode
+      : defaultConfig.unavailable_mode;
+  }
+
+  /**
+   * True when the main entity is unavailable.
+   *
+   * @return {boolean}
+   */
+  get isUnavailable() {
+    return this.entity?.state === consts.STATE_UNAVAILABLE;
+  }
+
+  /**
+   * True when the card shows the winter storage layout
+   * (`unavailable_mode: winter` and the entity is unavailable).
+   *
+   * @return {boolean}
+   */
+  get isWinter() {
+    return (
+      this.isUnavailable &&
+      this.unavailableMode === consts.UNAVAILABLE_MODE_WINTER
+    );
+  }
+
+  /**
+   * Entity ids whose state changes must re-render the card.
+   * Не зависит от доступности сущностей: сенсор, недоступный при первом
+   * рендере (например, после перезапуска HA), всё равно отслеживается.
+   * Кешируется по реестру сущностей и конфигу.
+   *
+   * @return {string[]}
+   */
+  get trackedEntityIds() {
+    const registry = this.hass?.entities;
+    if (
+      this.__trackedCache?.registry === registry &&
+      this.__trackedCache?.config === this.config
+    ) {
+      return this.__trackedCache.result;
+    }
+
+    const result = collectEntityIds(
+      this.config,
+      this._deviceEntities.map((e) => e.entity_id),
+    );
+    this.__trackedCache = { registry, config: this.config, result };
+    return result;
   }
 
   /**
@@ -260,6 +379,23 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * Grid size of the card in the sections view (HA 2024.11+).
+   * Высота карточки зависит от содержимого (всплывающие списки, тулбар),
+   * поэтому строки — 'auto'; ширина по умолчанию — вся секция,
+   * в компактном виде — половина.
+   *
+   * @return {Object} Grid options.
+   */
+  getGridOptions() {
+    return {
+      columns: this.compactView ? 6 : 12,
+      rows: 'auto',
+      min_columns: 6,
+      min_rows: this.compactView ? 2 : 4,
+    };
+  }
+
+  /**
    * Indicates if the component should update.
    *
    * @param {Map} changedProps - Map of changed properties.
@@ -271,6 +407,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       changedProps.has('config') ||
       changedProps.has('_activeCard') ||
       changedProps.has('showSettingsCard') ||
+      changedProps.has('preview') ||
       changedProps.has('requestInProgress') ||
       changedProps.has('_resolvedImage') ||
       changedProps.has('_haStateImageReady')
@@ -308,8 +445,19 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       return true;
     }
 
-    // 6. Изменение вспомогательных сущностей (сенсоры, кнопки, шорткаты и т.д.)
-    if (this._entityIds?.some((id) => oldHass.states[id] !== this.hass.states[id])) {
+    // 6. Изменение вспомогательных сущностей (сенсоры устройства, stats,
+    //    камера, строки *_card / settings_card). Список пересчитывается
+    //    для текущего hass, а не берётся с первого рендера.
+    if (
+      this.trackedEntityIds.some(
+        (id) => oldHass.states[id] !== this.hass.states[id],
+      )
+    ) {
+      return true;
+    }
+
+    // 7. Изменился реестр сущностей (добавлены/удалены сущности устройства)
+    if (oldHass.entities !== this.hass.entities) {
       return true;
     }
 
@@ -339,24 +487,24 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {void} This function does not return anything.
    */
   updated(changedProps) {
+    if (super.updated) {
+      super.updated(changedProps);
+    }
+
+    // Превью в пикере карточек: hass может ещё не быть
+    if (!this.hass) return;
+
     const oldHass = changedProps.get('hass');
-    const oldEntityState = oldHass?.states[this.config.entity]?.state;
-    const newEntityState = this.hass.states[this.config.entity]?.state;
+    const entityId = this.config?.entity;
+    const oldEntityState = oldHass?.states?.[entityId]?.state;
+    const newEntityState = this.hass.states?.[entityId]?.state;
 
     if (
       oldHass &&
       (oldEntityState !== newEntityState ||
         this.settingsCardEntitiesChanged(changedProps))
     ) {
-      this.requestInProgress = false;
-    }
-
-    // Обновляем кеш при смене config или первом рендере
-    if (changedProps.has('config') || !this._entityIds) {
-      this._entityIds = [
-        ...(this.settingsCardEntities || []),
-        ...Object.values(this.cardEntities).flatMap((card) => card.entities),
-      ];
+      this.setRequestInProgress(false);
     }
 
     // Пауза/возобновление анимаций HA-изображения согласно show_animation
@@ -372,9 +520,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   settingsCardEntitiesChanged(changedProperties) {
     const oldHass = changedProperties.get('hass');
-    if (!oldHass || !this._entityIds) return false;
+    if (!oldHass || !this.hass) return false;
 
-    return this._entityIds.some(
+    return this.trackedEntityIds.some(
       (entityId) =>
         oldHass.states[entityId]?.state !== this.hass.states[entityId]?.state,
     );
@@ -396,6 +544,27 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.setRequestInProgress(false);
+  }
+
+  /**
+   * Hides/shows the host element for `unavailable_mode: hidden`.
+   * HA (hui-card) убирает пустую ячейку в секциях по атрибуту hidden.
+   *
+   * @param {boolean} hide
+   * @return {void}
+   */
+  _setHiddenWhenUnavailable(hide) {
+    if (this.hidden === hide) return;
+    this.hidden = hide;
+    this.style.display = hide ? 'none' : '';
+    this.dispatchEvent(
+      new CustomEvent('card-visibility-changed', {
+        detail: { value: !hide },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   /**
@@ -445,6 +614,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     if (super.willUpdate) {
       super.willUpdate(changedProps);
     }
+    if (changedProps.has('hass')) {
+      setLanguageFromHass(this.hass);
+    }
     await this._resolveMediaImage(changedProps);
   }
 
@@ -454,16 +626,6 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {TemplateResult} The rendered HTML template.
    */
   render() {
-    if (!this.entity) {
-      return html`
-        <ha-card>
-          <div style="padding: 16px; text-align: center; color: var(--secondary-text-color);">
-            ${localize('error.missing_entity')}
-          </div>
-        </ha-card>
-      `;
-    }
-
     // Режим превью — hass ещё не доступен
     if (!this.hass || !this.config?.entity) {
       return html`
@@ -474,6 +636,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
                 style="height: ${this.imageSize}px;"
                 class="landroid docked"
                 src="${this.image}"
+                alt=""
               />
             </div>
             <div class="metadata">
@@ -486,7 +649,24 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       `;
     }
 
-    if (!this.entity || this.entity.state === consts.STATE_UNAVAILABLE) {
+    if (!this.entity) {
+      return html`
+        <ha-card>
+          <div style="padding: 16px; text-align: center; color: var(--secondary-text-color);">
+            ${localize('error.entity_not_found', '{entity}', this.config.entity)}
+          </div>
+        </ha-card>
+      `;
+    }
+
+    // Скрываем карточку целиком (в редакторе оставляем сообщение)
+    this._setHiddenWhenUnavailable(
+      this.isUnavailable &&
+        this.unavailableMode === consts.UNAVAILABLE_MODE_HIDDEN &&
+        !this.preview,
+    );
+
+    if (this.isUnavailable && this.unavailableMode !== consts.UNAVAILABLE_MODE_WINTER) {
       return html`
         <ha-card>
           <div class="preview not-available">
@@ -501,9 +681,10 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     }
 
     const state = this.entity?.attributes?.state || this.entity?.state || '-';
+    const winter = this.isUnavailable;
 
     return html`
-      <ha-card>
+      <ha-card class=${winter ? 'unavailable' : ''}>
         <div class="tips">
           ${this.renderTipButton(consts.INFOCARD)}
           ${this.renderTipButton(consts.STATISTICSCARD)}
@@ -514,7 +695,13 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
         )}
         <div class="preview">
           ${this.renderCameraOrImage(state)}
-          <div class="metadata" @click=${this.handleMore}>
+          <div
+            class="metadata"
+            role="button"
+            tabindex="0"
+            @click=${this.handleMore}
+            @keydown=${clickOnActivationKey}
+          >
             <ha-ripple></ha-ripple>
             ${this.renderName()} ${this.renderStatus()}
           </div>
@@ -526,6 +713,8 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
             @action=${this._handleAction}
           ></lc-stats>
           <lc-toolbar
+            ?inert=${winter}
+            aria-disabled=${winter ? 'true' : 'false'}
             .hass=${this.hass}
             .state=${state}
             .domain=${this.entityDomain}
@@ -539,11 +728,11 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
             .settingsEntity="${this.settingsCardEntities}"
             .showSettingsCard="${this.showSettingsCard}"
             .shortcuts="${this.config.shortcuts ?? []}"
-            .dailyProgress="${this.getEntityByTranslationKey(
-              consts.TK_SENSOR_DAILY_PROGRESS,
-            ) || null}"
+            .dailyProgress="${this.progressEntity || null}"
             @lc-action="${(e) =>
               this.handleAction(e, e.detail.action, e.detail)}"
+            .selectors=${this.toolbarSelectors}
+            @lc-select=${this.handleSelect}
             @lc-shortcut="${(e) => this.callAction(e.detail.action)}"
             @lc-toggle-config="${() =>
               (this.showSettingsCard = !this.showSettingsCard)}"

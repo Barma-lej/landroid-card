@@ -10,17 +10,21 @@
     "return_to_base": "Powrót do bazy",
     "set_fan_speed": "Prędkość wentylatora",
     "locate": "Znajdź",
-    "clean_spot": "Wyczyść punkt"
+    "clean_spot": "Wyczyść punkt",
+    "select_zone": "Strefa",
+    "turn_on": "Włącz"
   },
   "attr": {
     "next_scheduled_start": "Następny zaplanowany start",
     "party_mode": "Tryb imprezy",
-    "zone": "Strefa"
+    "zone": "Strefa",
+    "battery": "Bateria"
   },
   "common": {
     "name": "Karta Landroida",
     "description": "Karta Landroida umożliwia sterowanie automatyczną kosiarki i aspiratorem.",
-    "not_available": "Robot jest niedostępny"
+    "not_available": "Robot jest niedostępny",
+    "winter_storage": "Przechowywanie zimowe"
   },
   "editor": {
     "image_left": "Obraz po lewej stronie",
@@ -31,6 +35,8 @@
     "image_ha": "Home Assistant (standardowy, animowany)",
     "image_default": "Wbudowany (Landroid)",
     "image_custom": "Niestandardowy obraz",
+    "camera_controls": "Pokaż elementy sterujące",
+    "camera_muted": "Wyciszony",
     "compact_view": "Widok kompaktowy",
     "compact_view_aria_label_on": "Włącz widok kompaktowy",
     "compact_view_aria_label_off": "Wyłącz widok kompaktowy",
@@ -58,10 +64,22 @@
     "tab_stats": "Wskaźniki",
     "add_stat": "Dodaj wskaźnik",
     "stat_editor_title": "Edytor wskaźnika",
-    "card_entities_note": "Wybierz jednostki do wyświetlenia. Pozostaw puste dla wartości domyślnych."
+    "card_entities_note": "Wybierz jednostki do wyświetlenia. Pozostaw puste dla wartości domyślnych.",
+    "template": "Szablon",
+    "unavailable_mode": "Gdy niedostępny",
+    "unavailable_mode_message": "Pokaż komunikat",
+    "unavailable_mode_winter": "Tryb zimowy (wyszarzony)",
+    "unavailable_mode_hidden": "Ukryj kartę",
+    "show_zone": "Pokaż wybór strefy",
+    "show_fan_speed": "Pokaż wybór prędkości wentylatora",
+    "zone_entity": "Encja strefy (opcjonalnie, wykrywana automatycznie dla Landroid)",
+    "tab_actions": "Akcje",
+    "actions_note": "Zmień działanie standardowych przycisków paska narzędzi. „Domyślna akcja” zachowuje wbudowane działanie.",
+    "progress_entity": "Encja postępu (opcjonalnie, wykrywana automatycznie dla Landroid)"
   },
   "error": {
-    "missing_entity": "Określenie encji jest wymagane"
+    "missing_entity": "Określenie encji jest wymagane",
+    "entity_not_found": "Nie znaleziono encji: {entity}"
   },
   "warning": {
     "actions_array": "OSTRZEŻENIE: 'actions' jest zarezerwowane do zastąpienia domyślnych akcji dla istniejących przycisków. Jeśli Twoim zamiarem było dodanie dodatkowych działań, zamiast tego użyj opcji 'shortcuts'."

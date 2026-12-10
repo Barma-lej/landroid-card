@@ -78,6 +78,19 @@ export const ImageMixin = (superClass) =>
     }
 
     /**
+     * Alternative text for the robot image: its name and current state.
+     *
+     * @return {string}
+     */
+    get imageAlt() {
+      const entity = this.entity;
+      if (!entity) return '';
+      const name = entity.attributes?.friendly_name || entity.entity_id;
+      const state = this.hass?.formatEntityState?.(entity) ?? entity.state;
+      return state ? `${name}: ${state}` : name;
+    }
+
+    /**
      * CSS style string to position the image on the left or not.
      *
      * @return {string}
@@ -122,12 +135,16 @@ export const ImageMixin = (superClass) =>
 
       if (this.image) {
         return html`
-          <div class="landroid-wrapper ${this.showAnimation ? state : ''}">
-            <ha-ripple></ha-ripple>
+          <div
+            class="landroid-wrapper ${this.showAnimation ? state : ''}"
+            style=${this.isWinter ? this.imageLeft : ''}
+          >
+            <ha-ripple></ha-ripple>${this.renderWinterBadge()}
             <img
               style="height: ${this.imageSize}px; ${this.imageLeft}"
               class="landroid ${this.showAnimation ? state : ''}"
               src="${this.image}"
+              alt=${this.imageAlt}
               @click=${this.handleMore}
             />
           </div>
@@ -164,10 +181,14 @@ export const ImageMixin = (superClass) =>
       return html`
         <div
           class="ha-state-image"
-          style="height: ${this.imageSize}px; ${this.imageLeft}"
+          style="height: ${this.imageSize}px; ${this.isWinter
+            ? `width: ${this.imageSize}px;`
+            : ''} ${this.imageLeft}"
+          role="img"
+          aria-label=${this.imageAlt}
           @click=${this.handleMore}
         >
-          <ha-ripple></ha-ripple>
+          <ha-ripple></ha-ripple>${this.renderWinterBadge()}
           <div class="ha-state-image-scale" style="transform: scale(${scale});">
             ${tag === consts.HA_STATE_IMAGE_TAGS.vacuum
               ? html`
@@ -186,6 +207,23 @@ export const ImageMixin = (superClass) =>
     }
 
     /**
+     * Small snowflake in the corner of the image for winter storage.
+     * Камера бейдж не получает: у неё нет обёртки, статус и так подписан.
+     *
+     * @return {TemplateResult|nothing}
+     */
+    renderWinterBadge() {
+      if (!this.isWinter) return nothing;
+      return html`
+        <ha-icon
+          class="winter-badge"
+          icon="mdi:snowflake"
+          aria-hidden="true"
+        ></ha-icon>
+      `;
+    }
+
+    /**
      * Renders the bundled landroid.svg (fallback and `image: 'default'`).
      *
      * @param {string} state - The state used as a CSS class.
@@ -193,11 +231,16 @@ export const ImageMixin = (superClass) =>
      */
     renderBundledImage(state) {
       return html`
-        <div class="landroid-wrapper ${this.showAnimation ? state : ''}">
+        <div
+          class="landroid-wrapper ${this.showAnimation ? state : ''}"
+          style=${this.isWinter ? this.imageLeft : ''}
+        >
+          ${this.renderWinterBadge()}
           <img
             style="height: ${this.imageSize}px; ${this.imageLeft}"
             class="landroid ${this.showAnimation ? state : ''}"
             src="${defaultImage}"
+            alt=${this.imageAlt}
             @click=${this.handleMore}
           />
         </div>
@@ -305,6 +348,8 @@ export const ImageMixin = (superClass) =>
         if (changedProps.has('config')) {
           this._resolvedImage = undefined;
         }
+        // Превью без hass: резолвим, когда hass появится
+        if (!this.hass) return;
         try {
           // Резолвим media-source в HTTP-URL
           const result = await this.hass.callWS({

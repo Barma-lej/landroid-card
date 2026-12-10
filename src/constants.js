@@ -15,6 +15,9 @@ export const ACTION_FAN_SPEED = 'set_fan_speed';
 export const ACTION_LOCATE = 'locate';
 export const ACTION_CLEAN_SPOT = 'clean_spot';
 
+// Selectors (zone / fan speed)
+export const ACTION_SELECT_ZONE = 'select_zone';
+
 // Action buttons
 export const ACTION_BUTTONS = {
   [ACTION_START]: {
@@ -40,6 +43,10 @@ export const ACTION_BUTTONS = {
   [ACTION_STOP]: {
     icon: 'mdi:stop',
     action: LAWNMOWER_SERVICE + '.' + ACTION_STOP,
+  },
+  [ACTION_SELECT_ZONE]: {
+    icon: 'mdi:map-marker-radius',
+    action: 'select.select_option',
   },
   [ACTION_FAN_SPEED]: {
     icon: 'mdi:fan',
@@ -105,6 +112,17 @@ export const DOMAIN_FEATURES = {
 // States
 // 1. Backward compatibility for editor
 export const STATE_UNAVAILABLE = 'unavailable';
+
+// Поведение карточки при недоступной сущности (unavailable_mode)
+export const UNAVAILABLE_MODE_MESSAGE = 'message';
+export const UNAVAILABLE_MODE_WINTER = 'winter';
+export const UNAVAILABLE_MODE_HIDDEN = 'hidden';
+export const UNAVAILABLE_MODES = [
+  UNAVAILABLE_MODE_MESSAGE,
+  UNAVAILABLE_MODE_WINTER,
+  UNAVAILABLE_MODE_HIDDEN,
+];
+export const STATE_UNKNOWN = 'unknown';
 
 // 2. Common states (shared by all domains)
 export const COMMON_STATES = {
