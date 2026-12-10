@@ -3,7 +3,11 @@
 
 import { fireEvent } from 'custom-card-helpers';
 import * as consts from '../constants';
-import { normalizeAction, resolveService } from '../helpers';
+import {
+  buildSelectOptionCall,
+  normalizeAction,
+  resolveService,
+} from '../helpers';
 import { version } from '../../package.json';
 
 /**
@@ -131,6 +135,34 @@ export const ActionsMixin = (superClass) =>
         fireEvent(this, 'hass-notification', {
           message: `Landroid Card: ${err?.message ?? String(err)}`,
         });
+      }
+    }
+
+    /**
+     * Handles a choice from a toolbar selector (`lc-select` event).
+     * - zone      → `select.select_option` / `input_select.select_option`;
+     * - fan_speed → `vacuum.set_fan_speed`.
+     * Не переопределяется через `actions:` — выбранное значение
+     * всё равно нельзя передать в пользовательское действие.
+     *
+     * @param {CustomEvent} e - detail: { key, option }.
+     * @return {Promise<void>}
+     */
+    async handleSelect(e) {
+      const { key, option } = e.detail ?? {};
+      if (option == null) return;
+
+      if (key === 'zone') {
+        const entityId = this.zoneEntity?.entity_id;
+        const call = entityId && buildSelectOptionCall(entityId, option);
+        if (!call) return;
+        await this.callService(e, call.service, call.data);
+      } else if (key === 'fan_speed') {
+        await this.callService(
+          e,
+          `${consts.VACUUM_SERVICE}.${consts.ACTION_FAN_SPEED}`,
+          { entity_id: this.config.entity, fan_speed: option },
+        );
       }
     }
 

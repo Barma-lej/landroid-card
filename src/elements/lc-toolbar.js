@@ -61,6 +61,22 @@ class LandroidToolbar extends LitElement {
       .fill-gap {
         flex-grow: 1;
       }
+
+      .selector-value {
+        max-width: 10em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .selector-options {
+        flex-basis: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        padding: 4px 0;
+      }
     `;
   }
 
@@ -83,6 +99,8 @@ class LandroidToolbar extends LitElement {
       showConfigCard: { type: Boolean },
       shortcuts: { type: Array },
       dailyProgress: { type: Object },
+      selectors: { type: Array },
+      _openSelector: { type: String, state: true },
     };
   }
 
@@ -158,6 +176,76 @@ class LandroidToolbar extends LitElement {
     }
   }
 
+  /**
+   * Кнопки выбора (зона, скорость всасывания). Каждая кнопка показывает
+   * текущее значение и раскрывает под тулбаром список вариантов.
+   *
+   * selectors: [{ key, icon, label, value, valueLabel, options: [{ value, label }] }]
+   */
+  _renderSelectorButtons() {
+    return (this.selectors ?? []).map((sel) => {
+      const open = this._openSelector === sel.key;
+      const title = `${sel.label}: ${sel.valueLabel ?? sel.value ?? ''}`;
+      return html`
+        <ha-button
+          appearance="plain"
+          class="selector-button"
+          data-selector=${sel.key}
+          title=${title}
+          aria-label=${title}
+          aria-haspopup="listbox"
+          aria-expanded=${open ? 'true' : 'false'}
+          @click=${() => this._toggleSelector(sel.key)}
+        >
+          <ha-icon icon=${sel.icon}></ha-icon>
+          <span class="selector-value">${sel.valueLabel ?? sel.value ?? '-'}</span>
+        </ha-button>
+      `;
+    });
+  }
+
+  _renderSelectorOptions() {
+    const sel = (this.selectors ?? []).find(
+      (s) => s.key === this._openSelector,
+    );
+    if (!sel) return nothing;
+
+    return html`
+      <div class="selector-options" role="listbox" aria-label=${sel.label}>
+        ${sel.options.map(({ value, label }) => {
+          const selected = value === sel.value;
+          return html`
+            <ha-button
+              role="option"
+              aria-selected=${selected ? 'true' : 'false'}
+              appearance=${selected ? 'filled' : 'plain'}
+              size="small"
+              @click=${() => this._choose(sel.key, value, selected)}
+            >
+              ${label}
+            </ha-button>
+          `;
+        })}
+      </div>
+    `;
+  }
+
+  _toggleSelector(key) {
+    this._openSelector = this._openSelector === key ? undefined : key;
+  }
+
+  _choose(key, option, selected) {
+    this._openSelector = undefined;
+    if (selected) return;
+    this.dispatchEvent(
+      new CustomEvent('lc-select', {
+        detail: { key, option },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   _renderShortcuts() {
     const shortcuts = this.shortcuts ?? [];
     return shortcuts.map(({ name, icon, action, service, service_data }) => {
@@ -207,6 +295,7 @@ class LandroidToolbar extends LitElement {
     return html`
       <div class="toolbar">
         ${this._renderButtonsForState()}
+        ${this._renderSelectorButtons()}
         <div class="fill-gap"></div>
         ${this._renderShortcuts()}
         ${this.settingsEntity
@@ -225,6 +314,7 @@ class LandroidToolbar extends LitElement {
               </ha-icon-button>
             `
           : nothing}
+        ${this._renderSelectorOptions()}
         ${dp
           ? html`
               <lc-linear-progress
