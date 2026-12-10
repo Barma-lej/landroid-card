@@ -1,5 +1,4 @@
 /*  eslint-env node */
-// import commonjs from '@rollup/plugin-commonjs';
 import nodeResolve from '@rollup/plugin-node-resolve';
 import json from '@rollup/plugin-json';
 import image from '@rollup/plugin-image';
@@ -28,7 +27,6 @@ export default {
   },
   plugins: [
     nodeResolve(),
-    // commonjs(),
     json(),
     image(),
     IS_DEV && serve(serverOptions),
