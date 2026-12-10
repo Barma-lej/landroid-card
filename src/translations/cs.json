@@ -10,7 +10,9 @@
     "return_to_base": "Return to Base",
     "set_fan_speed": "Fan Speed",
     "locate": "Locate",
-    "clean_spot": "Clean Spot"
+    "clean_spot": "Clean Spot",
+    "select_zone": "Zone",
+    "turn_on": "Turn on"
   },
   "attr": {
     "next_scheduled_start": "Další naplánovaný start",
@@ -66,7 +68,13 @@
     "unavailable_mode": "When unavailable",
     "unavailable_mode_message": "Show a message",
     "unavailable_mode_winter": "Winter mode (greyed out)",
-    "unavailable_mode_hidden": "Hide the card"
+    "unavailable_mode_hidden": "Hide the card",
+    "show_zone": "Show Zone Selector",
+    "show_fan_speed": "Show Fan Speed Selector",
+    "zone_entity": "Zone entity (optional, autodetected for Landroid)",
+    "tab_actions": "Actions",
+    "actions_note": "Override what the standard toolbar buttons do. \"Default action\" keeps the built-in behaviour.",
+    "progress_entity": "Progress entity (optional, autodetected for Landroid)"
   },
   "error": {
     "missing_entity": "Je vyžadováno zadání entity!",
