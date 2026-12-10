@@ -32,7 +32,7 @@ export const DiscoveryMixin = (superClass) =>
       if (configured?.length) {
         result = configured;
       } else {
-        const deviceId = this.hass?.entities?.[this.config.entity]?.device_id;
+        const deviceId = this.hass?.entities?.[this.config?.entity]?.device_id;
         if (deviceId && this.hass?.entities) {
           const entities = this._deviceEntities
             .filter(
@@ -147,7 +147,7 @@ export const DiscoveryMixin = (superClass) =>
      * @private
      */
     get _deviceEntities() {
-      const deviceId = this.hass?.entities?.[this.config.entity]?.device_id;
+      const deviceId = this.hass?.entities?.[this.config?.entity]?.device_id;
       if (!deviceId) return [];
 
       if (

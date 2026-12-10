@@ -20,12 +20,12 @@ class LandroidToolbar extends LitElement {
         flex-wrap: wrap;
         justify-content: space-evenly;
         padding: 5px;
-        background: var(--lc-toolbar-background, transparent);
-        border-top: var(--lc-toolbar-border, 1px solid var(--lc-divider-color));
+        background: var(--_lc-toolbar-background, transparent);
+        border-top: var(--_lc-toolbar-border, 1px solid var(--_lc-divider-color));
       }
 
       .toolbar ha-icon-button {
-        color: var(--lc-toolbar-text-color);
+        color: var(--_lc-toolbar-text-color);
         flex-direction: column;
       }
 
@@ -35,7 +35,7 @@ class LandroidToolbar extends LitElement {
       }
 
       .toolbar ha-button {
-        color: var(--lc-toolbar-text-color);
+        color: var(--_lc-toolbar-text-color);
         display: flex;
         align-items: center;
         margin-right: 5px;
@@ -43,18 +43,18 @@ class LandroidToolbar extends LitElement {
 
       .toolbar ha-button ha-icon {
         margin-right: 5px;
-        color: var(--lc-toolbar-icon-color);
+        color: var(--_lc-toolbar-icon-color);
       }
 
       .toolbar ha-button span {
-        color: var(--lc-toolbar-text-color);
+        color: var(--_lc-toolbar-text-color);
         display: flex;
         align-items: center;
       }
 
       .toolbar ha-icon,
       .toolbar ha-icon-button ha-icon {
-        color: var(--lc-toolbar-icon-color);
+        color: var(--_lc-toolbar-icon-color);
         display: flex;
       }
 

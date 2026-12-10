@@ -3,11 +3,39 @@
 
 import { fireEvent } from 'custom-card-helpers';
 import * as consts from '../constants';
-import { resolveService } from '../helpers';
+import { normalizeAction, resolveService } from '../helpers';
 import { version } from '../../package.json';
+
+/**
+ * Через сколько миллисекунд индикатор запроса гаснет сам, если состояние
+ * сущности так и не изменилось (например, интеграция не ответила).
+ */
+export const REQUEST_TIMEOUT_MS = 30000;
 
 export const ActionsMixin = (superClass) =>
   class extends superClass {
+    /**
+     * Включает/выключает индикатор запроса. При включении запускает таймаут,
+     * который выключит индикатор, если обновление состояния не придёт.
+     *
+     * @param {boolean} value
+     */
+    setRequestInProgress(value) {
+      clearTimeout(this._requestTimeout);
+      this._requestTimeout = undefined;
+
+      if (value) {
+        this._requestTimeout = setTimeout(() => {
+          this._requestTimeout = undefined;
+          this.requestInProgress = false;
+        }, REQUEST_TIMEOUT_MS);
+      }
+
+      if (this.requestInProgress !== value) {
+        this.requestInProgress = value;
+      }
+    }
+
     /**
      * Handles the "More Info" action for a given entity.
      * If the `entityId` is an instance of an Event, it retrieves the `entityId`
@@ -62,6 +90,12 @@ export const ActionsMixin = (superClass) =>
 
       const { isRequest = false, ...service_data } = serviceData;
 
+      // Флаг ставим ДО вызова: состояние может смениться раньше,
+      // чем придёт ответ, и тогда updated() его уже снимет.
+      if (isRequest) {
+        this.setRequestInProgress(true);
+      }
+
       try {
         await this.hass.callService(domain, name, service_data);
       } catch (err) {
@@ -72,13 +106,7 @@ export const ActionsMixin = (superClass) =>
           `Service call ${service} failed:`,
           err,
         );
-        this.requestInProgress = false;
-        return;
-      }
-
-      if (isRequest) {
-        this.requestInProgress = true;
-        this.requestUpdate();
+        this.setRequestInProgress(false);
       }
     }
 
@@ -107,54 +135,31 @@ export const ActionsMixin = (superClass) =>
     }
 
     /**
-     * Calls a service based on the action parameter.
-     * Supports: `perform-action`, `navigate`, `url`, `more-info`.
+     * Executes a Home Assistant action object (`actions:` overrides, `shortcuts`).
+     * Выполнение отдаётся самому HA через событие `hass-action` (HA 2023.7+):
+     * так работают все стандартные действия (`perform-action`, `navigate`,
+     * `url`, `more-info`, `toggle`, `assist`, `fire-dom-event`…) и `confirmation`.
+     * Старый формат (`service:` / `call-service`) приводится к `perform-action`.
      *
      * @param {Object} action - The action object.
-     * @return {void}
+     * @return {boolean} true if the action was dispatched.
      */
-    async callAction(action) {
-      if (!action?.action) return;
+    callAction(action) {
+      const tapAction = normalizeAction(action);
+      if (!tapAction || tapAction.action === 'none') return false;
 
-      switch (action.action) {
-        case 'perform-action': {
-          if (!action.perform_action) return;
-          const [domain, service] = action.perform_action.split('.');
-          try {
-            await this.hass.callService(
-              domain,
-              service,
-              action.data ?? {},
-              action.target,
-            );
-          } catch (err) {
-            console.error(
-              `LANDROID-CARD: perform-action ${action.perform_action} failed:`,
-              err,
-            );
-          }
-          break;
-        }
-
-        case 'navigate':
-          window.history.pushState(null, '', action.navigation_path);
-          fireEvent(window, 'location-changed');
-          break;
-
-        case 'url':
-          window.open(
-            action.url_path,
-            action.url_target ?? '_blank',
-            'noopener,noreferrer',
-          );
-          break;
-
-        case 'more-info':
-          this.handleMore(action.entity);
-          break;
-
-        default:
-          console.warn(`LANDROID-CARD: Unknown action type: ${action.action}`);
-      }
+      fireEvent(
+        this,
+        'hass-action',
+        {
+          config: {
+            entity: tapAction.entity ?? this.config?.entity,
+            tap_action: tapAction,
+          },
+          action: 'tap',
+        },
+        { bubbles: true, composed: true },
+      );
+      return true;
     }
   };

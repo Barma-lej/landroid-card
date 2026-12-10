@@ -105,10 +105,9 @@ export function renderCardStatus(card) {
       <span class="status-text ${hasError ? 'status-error' : ''}"
         >${localizedStatus}</span
       >
-      <ha-circular-progress
-        .indeterminate=${card.requestInProgress}
-        size="small"
-      ></ha-circular-progress>
+      ${card.requestInProgress
+        ? html`<ha-spinner size="tiny" aria-busy="true"></ha-spinner>`
+        : nothing}
     </div>
   `;
 }
