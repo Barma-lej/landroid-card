@@ -252,6 +252,25 @@ const styles = css`
     margin-left: var(--_lc-spacing);
   }
 
+  /* Зимний режим: макет сохраняется, изображение серое, кнопки неактивны */
+  ha-card.unavailable {
+    & .landroid-wrapper,
+    & .ha-state-image,
+    & .camera {
+      filter: grayscale(1);
+      opacity: 0.5;
+    }
+
+    & .landroid {
+      animation: none !important;
+    }
+
+    & lc-toolbar {
+      pointer-events: none;
+      opacity: 0.4;
+    }
+  }
+
   .not-available .offline {
     text-align: center;
     color: var(--_lc-primary-text-color);
