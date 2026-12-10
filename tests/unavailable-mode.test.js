@@ -3,6 +3,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import '../src/landroid-card';
+import { setLanguageFromHass } from '../src/localize';
 import { makeHass, makeState } from './helpers/fake-hass';
 
 const MOWER = 'lawn_mower.m';
@@ -36,6 +37,7 @@ async function mount(config, h) {
 
 afterEach(() => {
   document.body.innerHTML = '';
+  setLanguageFromHass({ locale: { language: 'en' } });
 });
 
 describe('unavailable_mode', () => {
@@ -91,6 +93,42 @@ describe('unavailable_mode', () => {
     await card.updateComplete;
     expect(card.hidden).toBe(false);
     expect(card.shadowRoot.querySelector('.not-available')).not.toBeNull();
+  });
+});
+
+describe('winter storage badge and status', () => {
+  it('shows a snowflake on the image and the winter storage status', async () => {
+    const card = await mount({ unavailable_mode: 'winter' }, hass('unavailable'));
+    const root = card.shadowRoot;
+    const badge = root.querySelector('.landroid-wrapper .winter-badge');
+    expect(badge).not.toBeNull();
+    expect(badge.getAttribute('icon')).toBe('mdi:snowflake');
+    expect(root.querySelector('.status-text').textContent.trim()).toBe('Winter storage');
+  });
+
+  it('uses the translated status text', async () => {
+    const h = hass('unavailable');
+    h.language = 'ru';
+    h.locale = { language: 'ru' };
+    const card = await mount({ unavailable_mode: 'winter' }, h);
+    expect(card.shadowRoot.querySelector('.status-text').textContent.trim()).toBe(
+      'Зимнее хранение',
+    );
+  });
+
+  it('shows no snowflake when the robot is available', async () => {
+    const card = await mount({ unavailable_mode: 'winter' }, hass('docked'));
+    const root = card.shadowRoot;
+    expect(root.querySelector('.winter-badge')).toBeNull();
+    expect(root.querySelector('.status-text').textContent.trim()).toBe('docked');
+  });
+
+  it('adds the snowflake to a custom image too', async () => {
+    const card = await mount(
+      { unavailable_mode: 'winter', image: '/local/robot.png' },
+      hass('unavailable'),
+    );
+    expect(card.shadowRoot.querySelector('.landroid-wrapper .winter-badge')).not.toBeNull();
   });
 });
 

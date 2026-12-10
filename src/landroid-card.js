@@ -308,6 +308,19 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * True when the card shows the winter storage layout
+   * (`unavailable_mode: winter` and the entity is unavailable).
+   *
+   * @return {boolean}
+   */
+  get isWinter() {
+    return (
+      this.isUnavailable &&
+      this.unavailableMode === consts.UNAVAILABLE_MODE_WINTER
+    );
+  }
+
+  /**
    * Entity ids whose state changes must re-render the card.
    * Не зависит от доступности сущностей: сенсор, недоступный при первом
    * рендере (например, после перезапуска HA), всё равно отслеживается.

@@ -254,8 +254,8 @@ const styles = css`
 
   /* Зимний режим: макет сохраняется, изображение серое, кнопки неактивны */
   ha-card.unavailable {
-    & .landroid-wrapper,
-    & .ha-state-image,
+    & .landroid,
+    & .ha-state-image-scale,
     & .camera {
       filter: grayscale(1);
       opacity: 0.5;
@@ -269,6 +269,23 @@ const styles = css`
       pointer-events: none;
       opacity: 0.4;
     }
+
+    /* Обёртка по размеру картинки, чтобы снежинка была в её углу */
+    & .landroid-wrapper,
+    & .ha-state-image {
+      width: fit-content;
+      margin-inline: auto;
+    }
+  }
+
+  .winter-badge {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    z-index: 1;
+    --mdc-icon-size: 20px;
+    color: var(--state-icon-color, var(--_lc-secondary-text-color));
+    pointer-events: none;
   }
 
   .not-available .offline {

@@ -182,7 +182,7 @@ Here is an explanation of each option:
 | `show_status`     | `boolean` | `true`   | Show the current status of the mower                                             |
 | `show_toolbar`    | `boolean` | `true`   | Show the toolbar with action buttons                                             |
 | `compact_view`    | `boolean` | `false`  | Use a compact view without an image                                              |
-| `unavailable_mode` | `string` | `message` | What to show when the robot is unavailable (e.g. stored for winter): `'message'` — a short "Robot is not available" notice; `'winter'` — keep the full card with a greyed-out image and disabled buttons; `'hidden'` — hide the card |
+| `unavailable_mode` | `string` | `message` | What to show when the robot is unavailable (e.g. stored for winter): `'message'` — a short "Robot is not available" notice; `'winter'` — keep the full card with a greyed-out image, a small snowflake in its corner, the status "Winter storage" and disabled buttons; `'hidden'` — hide the card |
 | `settings_card`   | `object`  | Optional | List of configuration entities shown when the ⚙️ button is clicked. Leave empty for **auto-discovery** from the device's `config` category. Replaces deprecated `settings`. |
 | `battery_card`    | `object`  | Optional | List of entities shown when the 🔋 button is clicked at the top right corner of the card. Leave empty to use defaults |
 | `info_card`       | `object`  | Optional | List of entities shown when the 🛜 button is clicked at the top left corner of the card. Leave empty to use defaults |

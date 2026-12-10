@@ -135,8 +135,11 @@ export const ImageMixin = (superClass) =>
 
       if (this.image) {
         return html`
-          <div class="landroid-wrapper ${this.showAnimation ? state : ''}">
-            <ha-ripple></ha-ripple>
+          <div
+            class="landroid-wrapper ${this.showAnimation ? state : ''}"
+            style=${this.isWinter ? this.imageLeft : ''}
+          >
+            <ha-ripple></ha-ripple>${this.renderWinterBadge()}
             <img
               style="height: ${this.imageSize}px; ${this.imageLeft}"
               class="landroid ${this.showAnimation ? state : ''}"
@@ -178,12 +181,14 @@ export const ImageMixin = (superClass) =>
       return html`
         <div
           class="ha-state-image"
-          style="height: ${this.imageSize}px; ${this.imageLeft}"
+          style="height: ${this.imageSize}px; ${this.isWinter
+            ? `width: ${this.imageSize}px;`
+            : ''} ${this.imageLeft}"
           role="img"
           aria-label=${this.imageAlt}
           @click=${this.handleMore}
         >
-          <ha-ripple></ha-ripple>
+          <ha-ripple></ha-ripple>${this.renderWinterBadge()}
           <div class="ha-state-image-scale" style="transform: scale(${scale});">
             ${tag === consts.HA_STATE_IMAGE_TAGS.vacuum
               ? html`
@@ -202,6 +207,23 @@ export const ImageMixin = (superClass) =>
     }
 
     /**
+     * Small snowflake in the corner of the image for winter storage.
+     * Камера бейдж не получает: у неё нет обёртки, статус и так подписан.
+     *
+     * @return {TemplateResult|nothing}
+     */
+    renderWinterBadge() {
+      if (!this.isWinter) return nothing;
+      return html`
+        <ha-icon
+          class="winter-badge"
+          icon="mdi:snowflake"
+          aria-hidden="true"
+        ></ha-icon>
+      `;
+    }
+
+    /**
      * Renders the bundled landroid.svg (fallback and `image: 'default'`).
      *
      * @param {string} state - The state used as a CSS class.
@@ -209,7 +231,11 @@ export const ImageMixin = (superClass) =>
      */
     renderBundledImage(state) {
       return html`
-        <div class="landroid-wrapper ${this.showAnimation ? state : ''}">
+        <div
+          class="landroid-wrapper ${this.showAnimation ? state : ''}"
+          style=${this.isWinter ? this.imageLeft : ''}
+        >
+          ${this.renderWinterBadge()}
           <img
             style="height: ${this.imageSize}px; ${this.imageLeft}"
             class="landroid ${this.showAnimation ? state : ''}"

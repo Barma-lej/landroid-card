@@ -41,6 +41,16 @@ export function renderCardName(card) {
 export function renderCardStatus(card) {
   if (!card.showStatus) return nothing;
 
+  // Зимнее хранение: вместо «Недоступно» — спокойная подпись
+  if (card.isWinter) {
+    const winterStatus = localize('common.winter_storage');
+    return html`
+      <div class="status" title=${winterStatus}>
+        <span class="status-text status-winter">${winterStatus}</span>
+      </div>
+    `;
+  }
+
   const state = card.entity?.state;
   const domain = card.domain || card.entity?.entity_id?.split('.')[0];
   const states = consts.DOMAIN_STATES[domain] || consts.COMMON_STATES;
