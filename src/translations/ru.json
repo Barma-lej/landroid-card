@@ -23,7 +23,8 @@
   "common": {
     "name": "Landroid Card",
     "description": "Landroid Card позволяет управлять роботами газонокосилками и пылесосами.",
-    "not_available": "Робот недоступен"
+    "not_available": "Робот недоступен",
+    "winter_storage": "Зимнее хранение"
   },
   "editor": {
     "image_left": "Изображение слева",
