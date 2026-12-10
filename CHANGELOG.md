@@ -3,7 +3,17 @@
 <!-- CalVer: YYYY.M.N — year.month.release_number_in_month -->
 <!-- Example: 2026.4.0 = first release of April 2026 -->
 
-## Unreleased
+## ❄️ v2026.12.0 Winter Mode, Zone & Fan Speed Selectors, Actions Editor
+
+### ✨ New Features
+
+* **Winter mode** (`unavailable_mode: message | winter | hidden`, [#829](https://github.com/Barma-lej/landroid-card/issues/829)). `winter` keeps the full layout with a greyed-out image, a snowflake badge, a "Winter storage" status and a disabled toolbar. `hidden` hides the card while the robot is unavailable (it stays visible in the editor preview).
+* **Zone selector** on the toolbar for Landroid (the `zone` select entity) or any `select` / `input_select` via `zone_entity`.
+* **Fan (suction) speed selector** on the toolbar for vacuums that support `FAN_SPEED`.
+* Both selectors are icon-only buttons with a dropdown menu (check mark on the current option, keyboard navigation, closes on outside click and Escape). Options `show_zone`, `show_fan_speed` and `zone_entity` are in the visual editor.
+* **`progress_entity` option** to choose any `sensor` / `number` / `input_number` for the toolbar progress bar, with an entity picker in the editor.
+* **Visual editor for `actions` overrides:** an Actions section with a Home Assistant action selector for each toolbar button the entity supports. "Default action" removes the override.
+* **Sections view support:** `getGridOptions()` (full width, half width in compact view, auto rows).
 
 ### 🐛 Bug Fixes
 
@@ -19,10 +29,23 @@
 * Top info buttons, the name/status block and `stats` blocks can be focused with Tab and activated with Enter or Space, with a visible focus ring.
 * Robot images have `alt` text with the name and state.
 
-### 📝 Docs & CI
+### ⚡️ Performance
 
-* README: fixed the main YAML example, `show_name` and `--lc-spacing` defaults, editor support for `stats` and `shortcuts`, vacuum support in requirements, license link.
+* Bundled `landroid.svg` is 29% smaller (lossless WebP), the bundle shrank from about 210 KB to 190 KB.
+
+### 🌍 Translations
+
+* New strings translated into all 14 languages (`cs`, `da`, `de`, `en`, `es`, `et`, `fr`, `hu`, `it`, `nl`, `pl`, `ru`, `sl`, `sv`).
+
+### 📝 Docs, CI & Maintenance
+
+* README: fixed the main YAML example, `show_name` and `--lc-spacing` defaults, editor support for `stats` and `shortcuts`, vacuum support in requirements, license link, and docs for the new options.
 * CI runs lint, unit tests and the build on every push and pull request.
+* Removed unused dev dependencies, configs, workflows and semantic-release; `npm audit fix`.
+
+***
+
+**Full Changelog**: https://github.com/Barma-lej/landroid-card/compare/v2026.10.0...v2026.12.0
 
 ## 🎛️ v2026.10.0 Visual Shortcuts Editor & UI Improvements
 
