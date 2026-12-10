@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+// Local release. Alternative without a local setup: GitHub Actions → Release →
+// Run workflow on master (.github/workflows/release.yml). It uses the version
+// already in package.json and the matching CHANGELOG.md section.
+
 import { execSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { createInterface } from 'readline';
