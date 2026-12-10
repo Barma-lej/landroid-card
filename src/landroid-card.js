@@ -49,6 +49,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       config: Object,
       requestInProgress: Boolean,
       showSettingsCard: Boolean,
+      preview: { type: Boolean },
       _activeCard: String,
       _resolvedImage: { type: String, state: true },
       _haStateImageReady: Boolean,
@@ -208,6 +209,30 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * How the card behaves when the main entity is unavailable:
+   * 'message' — short "Robot is not available" notice (default);
+   * 'winter' — full layout, greyed-out image, disabled controls;
+   * 'hidden' — the card is hidden on the dashboard.
+   *
+   * @return {string}
+   */
+  get unavailableMode() {
+    const mode = this.config?.unavailable_mode;
+    return consts.UNAVAILABLE_MODES.includes(mode)
+      ? mode
+      : defaultConfig.unavailable_mode;
+  }
+
+  /**
+   * True when the main entity is unavailable.
+   *
+   * @return {boolean}
+   */
+  get isUnavailable() {
+    return this.entity?.state === consts.STATE_UNAVAILABLE;
+  }
+
+  /**
    * Entity ids whose state changes must re-render the card.
    * Не зависит от доступности сущностей: сенсор, недоступный при первом
    * рендере (например, после перезапуска HA), всё равно отслеживается.
@@ -266,6 +291,23 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * Grid size of the card in the sections view (HA 2024.11+).
+   * Высота карточки зависит от содержимого (всплывающие списки, тулбар),
+   * поэтому строки — 'auto'; ширина по умолчанию — вся секция,
+   * в компактном виде — половина.
+   *
+   * @return {Object} Grid options.
+   */
+  getGridOptions() {
+    return {
+      columns: this.compactView ? 6 : 12,
+      rows: 'auto',
+      min_columns: 6,
+      min_rows: this.compactView ? 2 : 4,
+    };
+  }
+
+  /**
    * Indicates if the component should update.
    *
    * @param {Map} changedProps - Map of changed properties.
@@ -277,6 +319,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       changedProps.has('config') ||
       changedProps.has('_activeCard') ||
       changedProps.has('showSettingsCard') ||
+      changedProps.has('preview') ||
       changedProps.has('requestInProgress') ||
       changedProps.has('_resolvedImage') ||
       changedProps.has('_haStateImageReady')
@@ -417,6 +460,26 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * Hides/shows the host element for `unavailable_mode: hidden`.
+   * HA (hui-card) убирает пустую ячейку в секциях по атрибуту hidden.
+   *
+   * @param {boolean} hide
+   * @return {void}
+   */
+  _setHiddenWhenUnavailable(hide) {
+    if (this.hidden === hide) return;
+    this.hidden = hide;
+    this.style.display = hide ? 'none' : '';
+    this.dispatchEvent(
+      new CustomEvent('card-visibility-changed', {
+        detail: { value: !hide },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  /**
    * Toggles the visibility of the given card type and updates the component to reflect the change.
    *
    * @param {Event} e - The event object.
@@ -508,7 +571,14 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       `;
     }
 
-    if (this.entity.state === consts.STATE_UNAVAILABLE) {
+    // Скрываем карточку целиком (в редакторе оставляем сообщение)
+    this._setHiddenWhenUnavailable(
+      this.isUnavailable &&
+        this.unavailableMode === consts.UNAVAILABLE_MODE_HIDDEN &&
+        !this.preview,
+    );
+
+    if (this.isUnavailable && this.unavailableMode !== consts.UNAVAILABLE_MODE_WINTER) {
       return html`
         <ha-card>
           <div class="preview not-available">
@@ -523,9 +593,10 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     }
 
     const state = this.entity?.attributes?.state || this.entity?.state || '-';
+    const winter = this.isUnavailable;
 
     return html`
-      <ha-card>
+      <ha-card class=${winter ? 'unavailable' : ''}>
         <div class="tips">
           ${this.renderTipButton(consts.INFOCARD)}
           ${this.renderTipButton(consts.STATISTICSCARD)}
@@ -554,6 +625,8 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
             @action=${this._handleAction}
           ></lc-stats>
           <lc-toolbar
+            ?inert=${winter}
+            aria-disabled=${winter ? 'true' : 'false'}
             .hass=${this.hass}
             .state=${state}
             .domain=${this.entityDomain}

@@ -15,6 +15,7 @@ export const defaultConfig = {
   show_edgecut: true,
   show_animation: true,
   compact_view: false,
+  unavailable_mode: 'message', // 'message' | 'winter' | 'hidden'
   // Гибридные карточки — undefined = используются дефолты из CARD_MAP
   // battery_card: undefined,
   // info_card: undefined,

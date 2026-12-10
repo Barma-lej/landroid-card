@@ -62,7 +62,11 @@
     "add_stat": "Добавить показатель",
     "stat_editor_title": "Редактор показателя",
     "card_entities_note": "Оставьте пустым для использования значений по умолчанию.",
-    "template": "Шаблон"
+    "template": "Шаблон",
+    "unavailable_mode": "Если недоступен",
+    "unavailable_mode_message": "Показать сообщение",
+    "unavailable_mode_winter": "Зимний режим (серая карточка)",
+    "unavailable_mode_hidden": "Скрыть карточку"
   },
   "error": {
     "missing_entity": "Объект является обязательным полем!",

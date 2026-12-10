@@ -608,6 +608,19 @@ export default class LandroidCardEditor extends LitElement {
         selector: { number: { min: 1, max: 8, step: 1, mode: 'box' } },
       },
       {
+        name: 'unavailable_mode',
+        selector: {
+          select: {
+            mode: 'dropdown',
+            options: [
+              { value: 'message', label: localize('editor.unavailable_mode_message') },
+              { value: 'winter', label: localize('editor.unavailable_mode_winter') },
+              { value: 'hidden', label: localize('editor.unavailable_mode_hidden') },
+            ],
+          },
+        },
+      },
+      {
         name: '',
         type: 'expandable',
         title: localize('editor.tab_general'),
@@ -639,6 +652,8 @@ export default class LandroidCardEditor extends LitElement {
       image_source: this._imageSource,
       camera_view: this.config.camera_view ?? defaultConfig.camera_view,
       image_size: this.config.image_size ?? defaultConfig.image_size,
+      unavailable_mode:
+        this.config.unavailable_mode ?? defaultConfig.unavailable_mode,
     };
 
     // Проставляем дефолтные значения булевым флагам, чтобы переключатели не были "пустыми"

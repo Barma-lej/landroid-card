@@ -105,6 +105,16 @@ export const DOMAIN_FEATURES = {
 // States
 // 1. Backward compatibility for editor
 export const STATE_UNAVAILABLE = 'unavailable';
+
+// Поведение карточки при недоступной сущности (unavailable_mode)
+export const UNAVAILABLE_MODE_MESSAGE = 'message';
+export const UNAVAILABLE_MODE_WINTER = 'winter';
+export const UNAVAILABLE_MODE_HIDDEN = 'hidden';
+export const UNAVAILABLE_MODES = [
+  UNAVAILABLE_MODE_MESSAGE,
+  UNAVAILABLE_MODE_WINTER,
+  UNAVAILABLE_MODE_HIDDEN,
+];
 export const STATE_UNKNOWN = 'unknown';
 
 // 2. Common states (shared by all domains)

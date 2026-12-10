@@ -62,7 +62,11 @@
     "add_stat": "Kennzahl hinzufügen",
     "stat_editor_title": "Kennzahlen-Editor",
     "card_entities_note": "Entitäten zum Anzeigen auswählen. Leer lassen für Standardwerte.",
-    "template": "Vorlage"
+    "template": "Vorlage",
+    "unavailable_mode": "Wenn nicht verfügbar",
+    "unavailable_mode_message": "Meldung anzeigen",
+    "unavailable_mode_winter": "Wintermodus (ausgegraut)",
+    "unavailable_mode_hidden": "Karte ausblenden"
   },
   "error": {
     "missing_entity": "Angabe der Entität erforderlich",
