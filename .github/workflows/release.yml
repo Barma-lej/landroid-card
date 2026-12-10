@@ -1,0 +1,94 @@
+name: Release
+
+# Manual release: Actions → Release → Run workflow (branch: master).
+# Reads the version from package.json, runs lint/tests/build, creates the
+# tag v<version> and a draft GitHub release with dist/landroid-card.js and
+# the notes from the matching CHANGELOG.md section.
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark the release as a pre-release (beta)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and draft release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Run this workflow on the master branch (got ${GITHUB_REF})."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+            echo "::error::Tag ${TAG} already exists. Bump the version in package.json first."
+            exit 1
+          fi
+          echo "Releasing ${TAG}"
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          PATTERN="^## .*v${VERSION//./\\.}([ :]|$)"
+          START=$(grep -n -m1 -E "${PATTERN}" CHANGELOG.md | cut -d: -f1)
+          if [ -z "${START}" ]; then
+            echo "::error::No section for v${VERSION} found in CHANGELOG.md."
+            exit 1
+          fi
+          TITLE=$(sed -n "${START}p" CHANGELOG.md | sed -E 's/^## +//; s/^[^[:alnum:]]+ *//; s/: / /')
+          tail -n "+$((START + 1))" CHANGELOG.md | awk '/^## /{exit} {print}' > notes.md
+          echo "TITLE=${TITLE}" >> "$GITHUB_ENV"
+          echo "Title: ${TITLE}"
+          cat notes.md
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint, test and build
+        run: npm test
+
+      - name: Create tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git tag "${TAG}" "${GITHUB_SHA}"
+          git push origin "refs/tags/${TAG}"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          ARGS=(--draft --verify-tag --title "${TITLE}" --notes-file notes.md)
+          if [ "${PRERELEASE}" = "true" ]; then ARGS+=(--prerelease); fi
+          gh release create "${TAG}" dist/landroid-card.js "${ARGS[@]}"
+          echo "Draft release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases" >> "$GITHUB_STEP_SUMMARY"
