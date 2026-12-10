@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Další naplánovaný start",
     "party_mode": "Párty režim",
-    "zone": "pásmo"
+    "zone": "pásmo",
+    "battery": "Battery"
   },
   "common": {
     "name": "Landroid karta",
@@ -60,10 +61,16 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template",
+    "unavailable_mode": "When unavailable",
+    "unavailable_mode_message": "Show a message",
+    "unavailable_mode_winter": "Winter mode (greyed out)",
+    "unavailable_mode_hidden": "Hide the card"
   },
   "error": {
-    "missing_entity": "Je vyžadováno zadání entity!"
+    "missing_entity": "Je vyžadováno zadání entity!",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "POZOR: 'actions' je rezervováno k přepisu výchozí akce stávajících tlačítek. Pokud jste měli v úmy slu přidat další akce, použijte volbu 'shortcuts'."
