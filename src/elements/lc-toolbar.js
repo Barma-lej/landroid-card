@@ -62,20 +62,80 @@ class LandroidToolbar extends LitElement {
         flex-grow: 1;
       }
 
-      .selector-value {
-        max-width: 10em;
+      .toolbar {
+        position: relative;
+      }
+
+      .selector-button[aria-expanded='true'] ha-icon {
+        color: var(--primary-color);
+      }
+
+      .selector-menu {
+        position: absolute;
+        bottom: calc(100% - 4px);
+        z-index: 8;
+        min-width: 160px;
+        max-width: calc(100% - 8px);
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding: 4px 0;
+        background: var(--card-background-color, var(--ha-card-background, #fff));
+        color: var(--primary-text-color);
+        border-radius: var(--ha-card-border-radius, 12px);
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.25),
+          0 1px 3px rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+        text-align: start;
+      }
+
+      .selector-menu .menu-title {
+        padding: 6px 16px 4px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--secondary-text-color);
+      }
+
+      .selector-menu .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 36px;
+        padding: 0 16px;
+        box-sizing: border-box;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: 0.875rem;
+        text-align: start;
+        cursor: pointer;
+      }
+
+      .selector-menu .menu-item:hover,
+      .selector-menu .menu-item:focus-visible {
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+        outline: none;
+      }
+
+      .selector-menu .menu-item ha-icon {
+        --mdc-icon-size: 20px;
+        width: 20px;
+        color: var(--primary-color);
+        flex: none;
+      }
+
+      .selector-menu .menu-item[aria-selected='true'] {
+        color: var(--primary-color);
+        font-weight: 500;
+      }
+
+      .selector-menu .menu-item span {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-
-      .selector-options {
-        flex-basis: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 4px;
-        padding: 4px 0;
       }
     `;
   }
@@ -177,65 +237,77 @@ class LandroidToolbar extends LitElement {
   }
 
   /**
-   * Кнопки выбора (зона, скорость всасывания). Каждая кнопка показывает
-   * текущее значение и раскрывает под тулбаром список вариантов.
+   * Кнопки выбора (зона, мощность всасывания) — такие же иконки, как
+   * остальные кнопки тулбара. Текущее значение — в подсказке, список
+   * вариантов — во всплывающем меню над кнопкой.
    *
    * selectors: [{ key, icon, label, value, valueLabel, options: [{ value, label }] }]
    */
   _renderSelectorButtons() {
     return (this.selectors ?? []).map((sel) => {
       const open = this._openSelector === sel.key;
-      const title = `${sel.label}: ${sel.valueLabel ?? sel.value ?? ''}`;
+      const title = `${sel.label}: ${sel.valueLabel ?? sel.value ?? '-'}`;
       return html`
-        <ha-button
-          appearance="plain"
+        <ha-icon-button
           class="selector-button"
           data-selector=${sel.key}
+          label=${title}
           title=${title}
-          aria-label=${title}
           aria-haspopup="listbox"
           aria-expanded=${open ? 'true' : 'false'}
-          @click=${() => this._toggleSelector(sel.key)}
+          @click=${(e) => this._toggleSelector(sel.key, e)}
         >
           <ha-icon icon=${sel.icon}></ha-icon>
-          <span class="selector-value">${sel.valueLabel ?? sel.value ?? '-'}</span>
-        </ha-button>
+        </ha-icon-button>
       `;
     });
   }
 
-  _renderSelectorOptions() {
+  _renderSelectorMenu() {
     const sel = (this.selectors ?? []).find(
       (s) => s.key === this._openSelector,
     );
     if (!sel) return nothing;
 
     return html`
-      <div class="selector-options" role="listbox" aria-label=${sel.label}>
+      <div
+        class="selector-menu"
+        role="listbox"
+        aria-label=${sel.label}
+        @keydown=${this._onMenuKeydown}
+      >
+        <div class="menu-title">${sel.label}</div>
         ${sel.options.map(({ value, label }) => {
           const selected = value === sel.value;
           return html`
-            <ha-button
+            <button
+              class="menu-item"
               role="option"
               aria-selected=${selected ? 'true' : 'false'}
-              appearance=${selected ? 'filled' : 'plain'}
-              size="small"
               @click=${() => this._choose(sel.key, value, selected)}
             >
-              ${label}
-            </ha-button>
+              ${selected
+                ? html`<ha-icon icon="mdi:check"></ha-icon>`
+                : html`<ha-icon></ha-icon>`}
+              <span>${label}</span>
+            </button>
           `;
         })}
       </div>
     `;
   }
 
-  _toggleSelector(key) {
+  _toggleSelector(key, e) {
+    e?.stopPropagation();
     this._openSelector = this._openSelector === key ? undefined : key;
   }
 
-  _choose(key, option, selected) {
+  _closeSelector() {
     this._openSelector = undefined;
+  }
+
+  _choose(key, option, selected) {
+    this._closeSelector();
     if (selected) return;
     this.dispatchEvent(
       new CustomEvent('lc-select', {
@@ -244,6 +316,87 @@ class LandroidToolbar extends LitElement {
         composed: true,
       }),
     );
+  }
+
+  _onMenuKeydown(e) {
+    const items = [...this.renderRoot.querySelectorAll('.menu-item')];
+    const idx = items.indexOf(this.renderRoot.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this._closeSelector();
+      this.renderRoot
+        .querySelector(`.selector-button[data-selector="${this._lastOpened}"]`)
+        ?.focus();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      items[(idx + step + items.length) % items.length]?.focus();
+    }
+  }
+
+  _onDocumentClick = (e) => {
+    if (!this._openSelector) return;
+    // Клики по меню и по кнопкам выбора обрабатывают они сами
+    const inside = e
+      .composedPath()
+      .some(
+        (el) =>
+          el.classList?.contains('selector-menu') ||
+          el.classList?.contains('selector-button'),
+      );
+    if (!inside) this._closeSelector();
+  };
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    document.removeEventListener('click', this._onDocumentClick, true);
+  }
+
+  updated(changedProps) {
+    super.updated?.(changedProps);
+    if (!changedProps.has('_openSelector')) return;
+
+    if (this._openSelector) {
+      this._lastOpened = this._openSelector;
+      document.addEventListener('click', this._onDocumentClick, true);
+      this._positionMenu();
+      const menu = this.renderRoot.querySelector('.selector-menu');
+      (
+        menu?.querySelector('.menu-item[aria-selected="true"]') ??
+        menu?.querySelector('.menu-item')
+      )?.focus({ preventScroll: true });
+    } else {
+      document.removeEventListener('click', this._onDocumentClick, true);
+    }
+  }
+
+  /**
+   * Ставит меню над кнопкой (по центру), не выходя за края тулбара,
+   * и ограничивает высоту местом над тулбаром внутри карточки
+   * (ha-card обрезает всё, что выходит за неё).
+   */
+  _positionMenu() {
+    const toolbar = this.renderRoot.querySelector('.toolbar');
+    const menu = this.renderRoot.querySelector('.selector-menu');
+    const button = this.renderRoot.querySelector(
+      `.selector-button[data-selector="${this._openSelector}"]`,
+    );
+    if (!toolbar || !menu || !button) return;
+
+    const tb = toolbar.getBoundingClientRect();
+    const btn = button.getBoundingClientRect();
+
+    const card = this.getRootNode()?.host?.shadowRoot?.querySelector('ha-card');
+    const top = card ? card.getBoundingClientRect().top : 0;
+    menu.style.maxHeight = `${Math.max(120, tb.top - top - 8)}px`;
+
+    const width = menu.offsetWidth;
+    const center = btn.left - tb.left + btn.width / 2;
+    const left = Math.min(
+      Math.max(4, center - width / 2),
+      Math.max(4, tb.width - width - 4),
+    );
+    menu.style.left = `${left}px`;
   }
 
   _renderShortcuts() {
@@ -314,7 +467,7 @@ class LandroidToolbar extends LitElement {
               </ha-icon-button>
             `
           : nothing}
-        ${this._renderSelectorOptions()}
+        ${this._renderSelectorMenu()}
         ${dp
           ? html`
               <lc-linear-progress
