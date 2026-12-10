@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Nächster Mähstart",
     "party_mode": "Party Modus",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Battery"
   },
   "common": {
     "name": "Landroid Card",
@@ -60,10 +61,16 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template",
+    "unavailable_mode": "When unavailable",
+    "unavailable_mode_message": "Show a message",
+    "unavailable_mode_winter": "Winter mode (greyed out)",
+    "unavailable_mode_hidden": "Hide the card"
   },
   "error": {
-    "missing_entity": "Angabe der Entität erforderlich"
+    "missing_entity": "Angabe der Entität erforderlich",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "WARNUNG: 'actions' ist reserviert, um Standardaktionen für vorhandene Schaltflächen zu überschreiben. Wenn Sie zusätzliche Aktionen hinzufügen wollten, verwenden Sie stattdessen die Option 'shortcuts'."
