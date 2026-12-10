@@ -150,6 +150,7 @@ export function collectEntityIds(config, deviceEntityIds = []) {
 
   add(config.entity);
   add(config.camera);
+  add(config.zone_entity);
   deviceEntityIds.forEach(add);
 
   const rowLists = [
@@ -263,4 +264,121 @@ export function clickOnActivationKey(ev) {
   if (ev.target !== ev.currentTarget) return;
   ev.preventDefault();
   ev.currentTarget.click();
+}
+
+// ─── Zone / fan speed selectors ──────────────────────────────────────────────
+
+/** Domains whose entities can act as a zone selector. */
+export const ZONE_ENTITY_DOMAINS = ['select', 'input_select'];
+
+/**
+ * Options of a select / input_select entity.
+ *
+ * @param {Object|undefined} stateObj
+ * @return {string[]} Options, or an empty list if there are none.
+ */
+export function getSelectOptions(stateObj) {
+  const options = stateObj?.attributes?.options;
+  return Array.isArray(options) ? options.map(String) : [];
+}
+
+/**
+ * Service call that switches a zone selector to the given option.
+ * Works for `select.*` and `input_select.*` entities.
+ *
+ * @param {string} entityId - e.g. 'select.mower_zone'.
+ * @param {string} option - Option to select.
+ * @return {{service: string, data: Object}|null} null for unsupported domains.
+ */
+export function buildSelectOptionCall(entityId, option) {
+  const domain = getEntityDomain(entityId);
+  if (!ZONE_ENTITY_DOMAINS.includes(domain)) return null;
+  return {
+    service: `${domain}.select_option`,
+    data: { entity_id: entityId, option },
+  };
+}
+
+/**
+ * Fan (suction) speeds a vacuum offers.
+ * Empty unless the entity is a vacuum that supports FAN_SPEED and exposes
+ * a non-empty `fan_speed_list`.
+ *
+ * @param {Object|undefined} stateObj - Main entity state.
+ * @return {string[]}
+ */
+export function getFanSpeedList(stateObj) {
+  if (getEntityDomain(stateObj?.entity_id) !== consts.VACUUM_SERVICE) return [];
+  const features = stateObj?.attributes?.supported_features;
+  if (!supportsFeature(consts.VACUUM_SERVICE, features, 'FAN_SPEED')) return [];
+  const list = stateObj?.attributes?.fan_speed_list;
+  return Array.isArray(list) ? list.map(String) : [];
+}
+
+/**
+ * Builds the toolbar selector descriptors (zone, fan speed).
+ * A selector is shown only when it has at least two options to choose from.
+ *
+ * @param {Object} params
+ * @param {Object} [params.zoneEntity] - select / input_select state object.
+ * @param {Object} [params.mainEntity] - Main (vacuum / lawn_mower) state object.
+ * @param {boolean} [params.showZone=true]
+ * @param {boolean} [params.showFanSpeed=true]
+ * @param {Object} [params.labels] - { zone, fan_speed } labels.
+ * @param {Function} [params.formatZone] - (stateObj, option) => display text.
+ * @param {Function} [params.formatFanSpeed] - (stateObj, speed) => display text.
+ * @return {Array<{key: string, icon: string, label: string, value: string,
+ *   valueLabel: string, entityId: string, options: Array<{value: string, label: string}>}>}
+ */
+export function buildToolbarSelectors({
+  zoneEntity,
+  mainEntity,
+  showZone = true,
+  showFanSpeed = true,
+  labels = {},
+  formatZone = (_s, v) => v,
+  formatFanSpeed = (_s, v) => v,
+} = {}) {
+  const selectors = [];
+  const usable = (s) =>
+    !!s && s.state !== consts.STATE_UNAVAILABLE && s.state !== consts.STATE_UNKNOWN;
+
+  if (showZone && usable(zoneEntity)) {
+    const options = getSelectOptions(zoneEntity);
+    if (options.length > 1) {
+      selectors.push({
+        key: 'zone',
+        icon: consts.ACTION_BUTTONS[consts.ACTION_SELECT_ZONE].icon,
+        label: labels.zone ?? 'Zone',
+        entityId: zoneEntity.entity_id,
+        value: zoneEntity.state,
+        valueLabel: formatZone(zoneEntity, zoneEntity.state),
+        options: options.map((o) => ({
+          value: o,
+          label: formatZone(zoneEntity, o),
+        })),
+      });
+    }
+  }
+
+  if (showFanSpeed && usable(mainEntity)) {
+    const speeds = getFanSpeedList(mainEntity);
+    if (speeds.length > 1) {
+      const current = mainEntity.attributes?.fan_speed;
+      selectors.push({
+        key: 'fan_speed',
+        icon: consts.ACTION_BUTTONS[consts.ACTION_FAN_SPEED].icon,
+        label: labels.fan_speed ?? 'Fan speed',
+        entityId: mainEntity.entity_id,
+        value: current == null ? undefined : String(current),
+        valueLabel: current == null ? '-' : formatFanSpeed(mainEntity, String(current)),
+        options: speeds.map((s) => ({
+          value: s,
+          label: formatFanSpeed(mainEntity, s),
+        })),
+      });
+    }
+  }
+
+  return selectors;
 }

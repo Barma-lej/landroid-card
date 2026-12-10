@@ -13,6 +13,8 @@ export const defaultConfig = {
   show_status: true,
   show_toolbar: true,
   show_edgecut: true,
+  show_zone: true, // zone selector (select entity with translation_key 'zone' or zone_entity)
+  show_fan_speed: true, // fan (suction) speed selector for vacuums
   show_animation: true,
   compact_view: false,
   unavailable_mode: 'message', // 'message' | 'winter' | 'hidden'

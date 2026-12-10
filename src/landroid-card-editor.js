@@ -636,9 +636,20 @@ export default class LandroidCardEditor extends LitElement {
               { name: 'show_status', selector: { boolean: {} } },
               { name: 'show_toolbar', selector: { boolean: {} } },
               { name: 'show_edgecut', selector: { boolean: {} } },
+              { name: 'show_zone', selector: { boolean: {} } },
+              { name: 'show_fan_speed', selector: { boolean: {} } },
               { name: 'compact_view', selector: { boolean: {} } },
             ],
           },
+          ...((this.config.show_zone ?? defaultConfig.show_zone)
+            ? [
+                {
+                  name: 'zone_entity',
+                  selector: { entity: { domain: ['select', 'input_select'] } },
+                  required: false,
+                },
+              ]
+            : []),
         ],
       },
     ];
@@ -666,6 +677,8 @@ export default class LandroidCardEditor extends LitElement {
       'show_status',
       'show_toolbar',
       'show_edgecut',
+      'show_zone',
+      'show_fan_speed',
       'compact_view',
     ];
     for (const key of booleans) {

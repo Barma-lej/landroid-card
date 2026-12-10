@@ -8,9 +8,10 @@
     "start": "Start",
     "stop": "Stop",
     "return_to_base": "Zurück zur Basis",
-    "set_fan_speed": "Lüftergeschwindigkeit",
+    "set_fan_speed": "Saugstärke",
     "locate": "Finden",
-    "clean_spot": "Spot reinigen"
+    "clean_spot": "Spot reinigen",
+    "select_zone": "Zone"
   },
   "attr": {
     "next_scheduled_start": "Nächster Mähstart",
@@ -66,7 +67,10 @@
     "unavailable_mode": "Wenn nicht verfügbar",
     "unavailable_mode_message": "Meldung anzeigen",
     "unavailable_mode_winter": "Wintermodus (ausgegraut)",
-    "unavailable_mode_hidden": "Karte ausblenden"
+    "unavailable_mode_hidden": "Karte ausblenden",
+    "show_zone": "Zonenauswahl anzeigen",
+    "show_fan_speed": "Saugstärke-Auswahl anzeigen",
+    "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)"
   },
   "error": {
     "missing_entity": "Angabe der Entität erforderlich",

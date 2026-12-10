@@ -174,6 +174,9 @@ Here is an explanation of each option:
 | `image_left`      | `boolean` | `false`  | Show the image on the left side                                                  |
 | `show_animation`  | `boolean` | `true`   | Show image animation while mowing or returning                                   |
 | `show_edgecut`    | `boolean` | `true`   | Show the edgecut button on the toolbar                                           |
+| `show_zone`       | `boolean` | `true`   | Show the zone selector on the toolbar (Landroid `select` entity with translation key `zone`, or `zone_entity`) |
+| `zone_entity`     | `string`  | Optional | `select` / `input_select` entity used as the zone selector. Autodetected for Landroid Cloud |
+| `show_fan_speed`  | `boolean` | `true`   | Show the fan (suction) speed selector on the toolbar for vacuums that support it |
 | `show_name`       | `boolean` | `true`   | Show the friendly name of the mower                                              |
 | `show_status`     | `boolean` | `true`   | Show the current status of the mower                                             |
 | `show_toolbar`    | `boolean` | `true`   | Show the toolbar with action buttons                                             |

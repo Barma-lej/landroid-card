@@ -4,6 +4,8 @@ import styles from './styles';
 import { version } from '../package.json';
 import './landroid-card-editor';
 import {
+  ZONE_ENTITY_DOMAINS,
+  buildToolbarSelectors,
   clickOnActivationKey,
   collectEntityIds,
   getEntityDomain,
@@ -194,6 +196,66 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get showEdgecut() {
     return this.config?.show_edgecut ?? defaultConfig.show_edgecut;
+  }
+
+  /**
+   * Whether to show the zone selector on the toolbar.
+   *
+   * @return {boolean}
+   */
+  get showZone() {
+    return this.config?.show_zone ?? defaultConfig.show_zone;
+  }
+
+  /**
+   * Whether to show the fan (suction) speed selector on the toolbar.
+   *
+   * @return {boolean}
+   */
+  get showFanSpeed() {
+    return this.config?.show_fan_speed ?? defaultConfig.show_fan_speed;
+  }
+
+  /**
+   * Zone selector entity: `zone_entity` from the config, otherwise the
+   * device's select entity with translation_key 'zone' (Landroid Cloud).
+   *
+   * @return {Object|undefined} State object.
+   */
+  get zoneEntity() {
+    const configured = this.config?.zone_entity;
+    if (configured) return this.hass?.states?.[configured];
+
+    const found = this._deviceEntities.find(
+      (e) =>
+        e.translation_key === consts.TK_SELECT_ZONE &&
+        ZONE_ENTITY_DOMAINS.includes(getEntityDomain(e.entity_id)),
+    );
+    return found ? this.hass.states[found.entity_id] : undefined;
+  }
+
+  /**
+   * Zone and fan speed selectors for the toolbar.
+   *
+   * @return {Array<Object>}
+   */
+  get toolbarSelectors() {
+    const hass = this.hass;
+    return buildToolbarSelectors({
+      zoneEntity: this.zoneEntity,
+      mainEntity: this.entity,
+      showZone: this.showZone,
+      showFanSpeed: this.showFanSpeed,
+      labels: {
+        zone: localize('attr.zone'),
+        fan_speed: localize('action.set_fan_speed'),
+      },
+      formatZone: (stateObj, option) =>
+        hass?.formatEntityState?.(stateObj, option) || option,
+      formatFanSpeed: (stateObj, speed) =>
+        hass?.formatEntityAttributeValue?.(stateObj, 'fan_speed', speed) ||
+        speed,
+    });
   }
 
   /**
@@ -645,6 +707,8 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
             ) || null}"
             @lc-action="${(e) =>
               this.handleAction(e, e.detail.action, e.detail)}"
+            .selectors=${this.toolbarSelectors}
+            @lc-select=${this.handleSelect}
             @lc-shortcut="${(e) => this.callAction(e.detail.action)}"
             @lc-toggle-config="${() =>
               (this.showSettingsCard = !this.showSettingsCard)}"

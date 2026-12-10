@@ -8,9 +8,10 @@
     "start": "Запуск",
     "stop": "Остановить",
     "return_to_base": "Вернуться на базу",
-    "set_fan_speed": "Скорость вентилятора",
+    "set_fan_speed": "Мощность всасывания",
     "locate": "Найти",
-    "clean_spot": "Местная уборка"
+    "clean_spot": "Местная уборка",
+    "select_zone": "Зона"
   },
   "attr": {
     "next_scheduled_start": "Следующий запуск",
@@ -66,7 +67,10 @@
     "unavailable_mode": "Если недоступен",
     "unavailable_mode_message": "Показать сообщение",
     "unavailable_mode_winter": "Зимний режим (серая карточка)",
-    "unavailable_mode_hidden": "Скрыть карточку"
+    "unavailable_mode_hidden": "Скрыть карточку",
+    "show_zone": "Показывать выбор зоны",
+    "show_fan_speed": "Показывать выбор мощности всасывания",
+    "zone_entity": "Сущность зоны (необязательно, для Landroid находится сама)"
   },
   "error": {
     "missing_entity": "Объект является обязательным полем!",
