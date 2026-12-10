@@ -176,6 +176,7 @@ Here is an explanation of each option:
 | `show_edgecut`    | `boolean` | `true`   | Show the edgecut button on the toolbar                                           |
 | `show_zone`       | `boolean` | `true`   | Show the zone selector on the toolbar (Landroid `select` entity with translation key `zone`, or `zone_entity`) |
 | `zone_entity`     | `string`  | Optional | `select` / `input_select` entity used as the zone selector. Autodetected for Landroid Cloud |
+| `progress_entity` | `string` | Optional | Entity (`sensor` / `number` / `input_number`, value 0–100) shown as the daily progress bar under the toolbar. Autodetected for Landroid Cloud (`daily_progress` sensor) |
 | `show_fan_speed`  | `boolean` | `true`   | Show the fan (suction) speed selector on the toolbar for vacuums that support it |
 | `show_name`       | `boolean` | `true`   | Show the friendly name of the mower                                              |
 | `show_status`     | `boolean` | `true`   | Show the current status of the mower                                             |

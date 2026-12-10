@@ -73,7 +73,8 @@
     "show_fan_speed": "Saugstärke-Auswahl anzeigen",
     "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)",
     "tab_actions": "Aktionen",
-    "actions_note": "Überschreibt das Verhalten der Standard-Schaltflächen. „Standardaktion“ behält das eingebaute Verhalten bei."
+    "actions_note": "Überschreibt das Verhalten der Standard-Schaltflächen. „Standardaktion“ behält das eingebaute Verhalten bei.",
+    "progress_entity": "Fortschritts-Entität (optional, bei Landroid automatisch erkannt)"
   },
   "error": {
     "missing_entity": "Angabe der Entität erforderlich",

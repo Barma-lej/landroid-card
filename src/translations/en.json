@@ -73,7 +73,8 @@
     "show_fan_speed": "Show Fan Speed Selector",
     "zone_entity": "Zone entity (optional, autodetected for Landroid)",
     "tab_actions": "Actions",
-    "actions_note": "Override what the standard toolbar buttons do. \"Default action\" keeps the built-in behaviour."
+    "actions_note": "Override what the standard toolbar buttons do. \"Default action\" keeps the built-in behaviour.",
+    "progress_entity": "Progress entity (optional, autodetected for Landroid)"
   },
   "error": {
     "missing_entity": "Specifying entity is required!",

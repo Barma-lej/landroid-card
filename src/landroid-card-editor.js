@@ -655,6 +655,17 @@ export default class LandroidCardEditor extends LitElement {
                 },
               ]
             : []),
+          ...((this.config.show_toolbar ?? defaultConfig.show_toolbar)
+            ? [
+                {
+                  name: 'progress_entity',
+                  selector: {
+                    entity: { domain: ['sensor', 'number', 'input_number'] },
+                  },
+                  required: false,
+                },
+              ]
+            : []),
         ],
       },
     ];
