@@ -23,7 +23,8 @@
   "common": {
     "name": "Landroid Card",
     "description": "Landroid card allows you to control your robot lawnmower and vacuum cleaner.",
-    "not_available": "Robot is not available"
+    "not_available": "Robot is not available",
+    "winter_storage": "Winter storage"
   },
   "editor": {
     "image_left": "Image à gauche",
