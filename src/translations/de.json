@@ -11,7 +11,8 @@
     "set_fan_speed": "Saugstärke",
     "locate": "Finden",
     "clean_spot": "Spot reinigen",
-    "select_zone": "Zone"
+    "select_zone": "Zone",
+    "turn_on": "Einschalten"
   },
   "attr": {
     "next_scheduled_start": "Nächster Mähstart",
@@ -71,6 +72,8 @@
     "show_zone": "Zonenauswahl anzeigen",
     "show_fan_speed": "Saugstärke-Auswahl anzeigen",
     "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)",
+    "tab_actions": "Aktionen",
+    "actions_note": "Überschreibt das Verhalten der Standard-Schaltflächen. „Standardaktion“ behält das eingebaute Verhalten bei.",
     "progress_entity": "Fortschritts-Entität (optional, bei Landroid automatisch erkannt)"
   },
   "error": {
