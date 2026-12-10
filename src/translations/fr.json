@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Prochain démarrage programmé",
     "party_mode": "Mode Festif",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Battery"
   },
   "common": {
     "name": "Landroid Card",
@@ -60,10 +61,16 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template",
+    "unavailable_mode": "When unavailable",
+    "unavailable_mode_message": "Show a message",
+    "unavailable_mode_winter": "Winter mode (greyed out)",
+    "unavailable_mode_hidden": "Hide the card"
   },
   "error": {
-    "missing_entity": "Entité manquante!"
+    "missing_entity": "Entité manquante!",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "ATTENTION: 'actions' est réservé pour modifier des actions par défaut pour des boutons existant. Si vous voulez ajouter des actions, utiliser alors l'option 'shortcuts' à la place."
