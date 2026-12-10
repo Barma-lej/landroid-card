@@ -10,17 +10,21 @@
     "return_to_base": "Vrni se v bazno postajo",
     "set_fan_speed": "Hitrost ventilatorja",
     "locate": "Najdi",
-    "clean_spot": "Očisti točko"
+    "clean_spot": "Očisti točko",
+    "select_zone": "Cona",
+    "turn_on": "Vklopi"
   },
   "attr": {
     "next_scheduled_start": "Naslednji načrtovani začetek",
     "party_mode": "Način zabave",
-    "zone": "Cona"
+    "zone": "Cona",
+    "battery": "Baterija"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Kartica Landroid vam omogoča nadzor vaše robotske kosilnice in aspiratorja.",
-    "not_available": "Robot ni na voljo"
+    "not_available": "Robot ni na voljo",
+    "winter_storage": "Zimsko shranjevanje"
   },
   "editor": {
     "image_left": "Slika na levi",
@@ -31,6 +35,8 @@
     "image_ha": "Home Assistant (standardna, animirana)",
     "image_default": "Vgrajeno (Landroid)",
     "image_custom": "Slika po meri",
+    "camera_controls": "Prikaži kontrolnike",
+    "camera_muted": "Utišano",
     "compact_view": "Kompakten pogled",
     "compact_view_aria_label_on": "Vklopi kompaktni pogled",
     "compact_view_aria_label_off": "Izklopi kompaktni pogled",
@@ -58,10 +64,22 @@
     "tab_stats": "Kazalniki",
     "add_stat": "Dodaj kazalnik",
     "stat_editor_title": "Urejevalnik kazalnika",
-    "card_entities_note": "Izberite entitete za prikaz. Pustite prazno za privzete vrednosti."
+    "card_entities_note": "Izberite entitete za prikaz. Pustite prazno za privzete vrednosti.",
+    "template": "Predloga",
+    "unavailable_mode": "Ko ni na voljo",
+    "unavailable_mode_message": "Prikaži sporočilo",
+    "unavailable_mode_winter": "Zimski način (posivljeno)",
+    "unavailable_mode_hidden": "Skrij kartico",
+    "show_zone": "Prikaži izbiro cone",
+    "show_fan_speed": "Prikaži izbiro hitrosti ventilatorja",
+    "zone_entity": "Entiteta cone (neobvezno, za Landroid zaznana samodejno)",
+    "tab_actions": "Dejanja",
+    "actions_note": "Preglasi delovanje standardnih gumbov orodne vrstice. »Privzeto dejanje« ohrani vgrajeno delovanje.",
+    "progress_entity": "Entiteta napredka (neobvezno, za Landroid zaznana samodejno)"
   },
   "error": {
-    "missing_entity": "Določanje entitete je obvezno!"
+    "missing_entity": "Določanje entitete je obvezno!",
+    "entity_not_found": "Entiteta ni najdena: {entity}"
   },
   "warning": {
     "actions_array": "OPOZORILO: »dejanja« so rezervirana za preglasitev privzetih dejanj za obstoječe gumbe. Če ste želeli dodati dodatna dejanja, namesto tega uporabite možnost »bližnjice«.."

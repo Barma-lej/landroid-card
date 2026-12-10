@@ -10,17 +10,21 @@
     "return_to_base": "Retour à la base",
     "set_fan_speed": "Vitesse du ventilateur",
     "locate": "Localiser",
-    "clean_spot": "Nettoyer un coin"
+    "clean_spot": "Nettoyer un coin",
+    "select_zone": "Zone",
+    "turn_on": "Allumer"
   },
   "attr": {
     "next_scheduled_start": "Prochain démarrage programmé",
     "party_mode": "Mode festif",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Batterie"
   },
   "common": {
     "name": "Landroid Card",
     "description": "La carte Landroid vous permet de contrôler votre robot de coupe de grasses et votre aspirateur.",
-    "not_available": "Le robot n'est pas disponible"
+    "not_available": "Le robot n'est pas disponible",
+    "winter_storage": "Hivernage"
   },
   "editor": {
     "image_left": "Image à gauche",
@@ -60,10 +64,22 @@
     "tab_stats": "Indicateurs",
     "add_stat": "Ajouter un indicateur",
     "stat_editor_title": "Éditeur d'indicateurs",
-    "card_entities_note": "Laisser vide pour utiliser les valeurs par défaut. Ajouter des suffixes pour les remplacer."
+    "card_entities_note": "Laisser vide pour utiliser les valeurs par défaut. Ajouter des suffixes pour les remplacer.",
+    "template": "Modèle",
+    "unavailable_mode": "Si indisponible",
+    "unavailable_mode_message": "Afficher un message",
+    "unavailable_mode_winter": "Mode hiver (grisé)",
+    "unavailable_mode_hidden": "Masquer la carte",
+    "show_zone": "Afficher le sélecteur de zone",
+    "show_fan_speed": "Afficher le sélecteur de vitesse du ventilateur",
+    "zone_entity": "Entité de zone (facultatif, détectée automatiquement pour Landroid)",
+    "tab_actions": "Actions",
+    "actions_note": "Remplace l'action des boutons standard de la barre d'outils. « Action par défaut » conserve le comportement intégré.",
+    "progress_entity": "Entité de progression (facultatif, détectée automatiquement pour Landroid)"
   },
   "error": {
-    "missing_entity": "La spécification de l'entité est obligatoire !"
+    "missing_entity": "La spécification de l'entité est obligatoire !",
+    "entity_not_found": "Entité introuvable : {entity}"
   },
   "warning": {
     "actions_array": "AVERTISSEMENT : 'actions' est réservé pour remplacer les actions par défaut des boutons existants. Si votre intention était d'ajouter des actions supplémentaires, utilisez plutôt l'option 'shortcuts'."

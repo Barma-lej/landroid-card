@@ -10,17 +10,21 @@
     "return_to_base": "Regresar a la base",
     "set_fan_speed": "Velocidad del ventilador",
     "locate": "Encontrar",
-    "clean_spot": "Limpiar área"
+    "clean_spot": "Limpiar área",
+    "select_zone": "Zona",
+    "turn_on": "Encender"
   },
   "attr": {
     "next_scheduled_start": "Próximo inicio programado",
     "party_mode": "Modo fiesta",
-    "zone": "Zona"
+    "zone": "Zona",
+    "battery": "Batería"
   },
   "common": {
     "name": "Landroid Card",
     "description": "La tarjeta Landroid te permite controlar tu robot cortacésped y aspiradora.",
-    "not_available": "El robot no está disponible"
+    "not_available": "El robot no está disponible",
+    "winter_storage": "Almacenamiento invernal"
   },
   "editor": {
     "image_left": "Imagen a la izquierda",
@@ -60,10 +64,22 @@
     "tab_stats": "Indicadores",
     "add_stat": "Añadir indicador",
     "stat_editor_title": "Editor de indicadores",
-    "card_entities_note": "Dejar vacío para usar los valores predeterminados. Agregar sufijos para anular."
+    "card_entities_note": "Dejar vacío para usar los valores predeterminados. Agregar sufijos para anular.",
+    "template": "Plantilla",
+    "unavailable_mode": "Cuando no está disponible",
+    "unavailable_mode_message": "Mostrar un mensaje",
+    "unavailable_mode_winter": "Modo invierno (atenuado)",
+    "unavailable_mode_hidden": "Ocultar la tarjeta",
+    "show_zone": "Mostrar selector de zona",
+    "show_fan_speed": "Mostrar selector de velocidad del ventilador",
+    "zone_entity": "Entidad de zona (opcional, se detecta automáticamente para Landroid)",
+    "tab_actions": "Acciones",
+    "actions_note": "Sobrescribe lo que hacen los botones estándar de la barra de herramientas. «Acción predeterminada» mantiene el comportamiento integrado.",
+    "progress_entity": "Entidad de progreso (opcional, se detecta automáticamente para Landroid)"
   },
   "error": {
-    "missing_entity": "¡Se requiere especificar la entidad!"
+    "missing_entity": "¡Se requiere especificar la entidad!",
+    "entity_not_found": "Entidad no encontrada: {entity}"
   },
   "warning": {
     "actions_array": "ADVERTENCIA: 'actions' está reservado para anular las acciones predeterminadas de los botones existentes. Si su intención era agregar acciones adicionales, use la opción 'shortcuts' en su lugar."

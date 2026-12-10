@@ -10,17 +10,21 @@
     "return_to_base": "Visszatérés a bázisra",
     "set_fan_speed": "Ventilátor sebesség",
     "locate": "Találás",
-    "clean_spot": "Kijelölt terület tisztítása"
+    "clean_spot": "Kijelölt terület tisztítása",
+    "select_zone": "Zóna",
+    "turn_on": "Bekapcsolás"
   },
   "attr": {
     "next_scheduled_start": "Következő ütemezett indítás",
     "party_mode": "Buli mód",
-    "zone": "Zóna"
+    "zone": "Zóna",
+    "battery": "Akkumulátor"
   },
   "common": {
     "name": "Landroid Card",
     "description": "A Landroid kártya segítségével irányíthatja robotfűnyíróját és a porhámozót.",
-    "not_available": "A robot nem elérhető"
+    "not_available": "A robot nem elérhető",
+    "winter_storage": "Téli tárolás"
   },
   "editor": {
     "image_left": "Kép balra",
@@ -60,10 +64,22 @@
     "tab_stats": "Mutatók",
     "add_stat": "Mutató hozzáadása",
     "stat_editor_title": "Mutatószerkesztő",
-    "card_entities_note": "Hagyja üresen az alapértelmezett értékek használatához. Adjon hozzá utótagokat a felülíráshoz."
+    "card_entities_note": "Hagyja üresen az alapértelmezett értékek használatához. Adjon hozzá utótagokat a felülíráshoz.",
+    "template": "Sablon",
+    "unavailable_mode": "Ha nem elérhető",
+    "unavailable_mode_message": "Üzenet megjelenítése",
+    "unavailable_mode_winter": "Téli mód (kiszürkítve)",
+    "unavailable_mode_hidden": "Kártya elrejtése",
+    "show_zone": "Zónaválasztó megjelenítése",
+    "show_fan_speed": "Ventilátorsebesség-választó megjelenítése",
+    "zone_entity": "Zóna entitás (opcionális, Landroid esetén automatikusan felismerve)",
+    "tab_actions": "Műveletek",
+    "actions_note": "Felülírja az eszköztár szabványos gombjainak működését. Az „Alapértelmezett művelet” megtartja a beépített működést.",
+    "progress_entity": "Folyamat entitás (opcionális, Landroid esetén automatikusan felismerve)"
   },
   "error": {
-    "missing_entity": "Az entitás megadása kötelező!"
+    "missing_entity": "Az entitás megadása kötelező!",
+    "entity_not_found": "Entitás nem található: {entity}"
   },
   "warning": {
     "actions_array": "FIGYELEM: az 'actions' fenn van tartva a meglévő gombok alapértelmezett műveleteinek felülírására. Ha szándéka további műveletek hozzáadása volt, használja helyette a 'shortcuts' opciót."

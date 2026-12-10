@@ -10,17 +10,21 @@
     "return_to_base": "Tagasi baasi",
     "set_fan_speed": " Ventilaatori kiirus",
     "locate": "Leia",
-    "clean_spot": "Puhasta koht"
+    "clean_spot": "Puhasta koht",
+    "select_zone": "Tsoon",
+    "turn_on": "Lülita sisse"
   },
   "attr": {
     "next_scheduled_start": "Järgmine plaanitud start",
     "party_mode": "Pidulik režiim",
-    "zone": "Tsoon"
+    "zone": "Tsoon",
+    "battery": "Aku"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid kaart võimaldab juhtida robotmuruniidukeid ja püügiväline.",
-    "not_available": "Robot pole saadaval"
+    "not_available": "Robot pole saadaval",
+    "winter_storage": "Talvehoiul"
   },
   "editor": {
     "image_left": "Pilt vasakul",
@@ -60,10 +64,22 @@
     "tab_stats": "Näitajad",
     "add_stat": "Lisa näitaja",
     "stat_editor_title": "Näitaja redaktor",
-    "card_entities_note": "Jäta tühjaks vaikeväärtuste kasutamiseks. Lisage ülekirjutamiseks sufiksid."
+    "card_entities_note": "Jäta tühjaks vaikeväärtuste kasutamiseks. Lisage ülekirjutamiseks sufiksid.",
+    "template": "Mall",
+    "unavailable_mode": "Kui pole saadaval",
+    "unavailable_mode_message": "Kuva teade",
+    "unavailable_mode_winter": "Talverežiim (hall)",
+    "unavailable_mode_hidden": "Peida kaart",
+    "show_zone": "Kuva tsooni valik",
+    "show_fan_speed": "Kuva ventilaatori kiiruse valik",
+    "zone_entity": "Tsooni olem (valikuline, Landroidi puhul tuvastatakse automaatselt)",
+    "tab_actions": "Toimingud",
+    "actions_note": "Muuda tööriistariba standardnuppude käitumist. \"Vaiketoiming\" säilitab sisseehitatud käitumise.",
+    "progress_entity": "Edenemise olem (valikuline, Landroidi puhul tuvastatakse automaatselt)"
   },
   "error": {
-    "missing_entity": "Üksüs on nõutav!"
+    "missing_entity": "Üksüs on nõutav!",
+    "entity_not_found": "Olemit ei leitud: {entity}"
   },
   "warning": {
     "actions_array": "HOIATUS: 'actions' on reserveeritud olemasolevatele nuppudele vaikimisi toimingute ülekirjutamiseks. Kui soovisite lisada täiendavaid toiminguid, kasutage selle asemel suvandit 'shortcuts'."
