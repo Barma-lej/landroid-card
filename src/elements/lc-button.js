@@ -14,7 +14,7 @@ class LandroidButton extends LitElement {
       }
 
       ha-icon {
-        color: var(--lc-icon-color);
+        color: var(--_lc-icon-color);
         cursor: pointer;
       }
     `;

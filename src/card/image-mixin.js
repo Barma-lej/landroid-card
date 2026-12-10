@@ -305,6 +305,8 @@ export const ImageMixin = (superClass) =>
         if (changedProps.has('config')) {
           this._resolvedImage = undefined;
         }
+        // Превью без hass: резолвим, когда hass появится
+        if (!this.hass) return;
         try {
           // Резолвим media-source в HTTP-URL
           const result = await this.hass.callWS({

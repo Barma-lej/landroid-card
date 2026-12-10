@@ -3,7 +3,11 @@ import localize from './localize';
 import styles from './styles';
 import { version } from '../package.json';
 import './landroid-card-editor';
-import { getEntityDomain, isSupportedEntity } from './helpers';
+import {
+  collectEntityIds,
+  getEntityDomain,
+  isSupportedEntity,
+} from './helpers';
 import * as consts from './constants';
 import { DEFAULT_LANG, defaultConfig } from './defaults';
 import LandroidCardEditor from './landroid-card-editor';
@@ -61,7 +65,6 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       config: Object,
       requestInProgress: Boolean,
       showSettingsCard: Boolean,
-      _entityIds: Array,
       _activeCard: String,
       _resolvedImage: { type: String, state: true },
       _haStateImageReady: Boolean,
@@ -114,7 +117,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {object|undefined} The entity object from the Home Assistant state, or undefined if the entity does not exist.
    */
   get entity() {
-    return this.hass?.states[this.config.entity] || undefined;
+    return this.hass?.states?.[this.config?.entity] || undefined;
   }
 
   /**
@@ -150,7 +153,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get RTL() {
     const langTranslations =
-      this.hass.translationMetadata.translations[this.lang];
+      this.hass?.translationMetadata?.translations?.[this.lang];
     return langTranslations?.isRTL ? 'rtl' : 'ltr';
   }
 
@@ -224,6 +227,31 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get showToolbar() {
     return this.config?.show_toolbar ?? defaultConfig.show_toolbar;
+  }
+
+  /**
+   * Entity ids whose state changes must re-render the card.
+   * Не зависит от доступности сущностей: сенсор, недоступный при первом
+   * рендере (например, после перезапуска HA), всё равно отслеживается.
+   * Кешируется по реестру сущностей и конфигу.
+   *
+   * @return {string[]}
+   */
+  get trackedEntityIds() {
+    const registry = this.hass?.entities;
+    if (
+      this.__trackedCache?.registry === registry &&
+      this.__trackedCache?.config === this.config
+    ) {
+      return this.__trackedCache.result;
+    }
+
+    const result = collectEntityIds(
+      this.config,
+      this._deviceEntities.map((e) => e.entity_id),
+    );
+    this.__trackedCache = { registry, config: this.config, result };
+    return result;
   }
 
   /**
@@ -308,8 +336,19 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       return true;
     }
 
-    // 6. Изменение вспомогательных сущностей (сенсоры, кнопки, шорткаты и т.д.)
-    if (this._entityIds?.some((id) => oldHass.states[id] !== this.hass.states[id])) {
+    // 6. Изменение вспомогательных сущностей (сенсоры устройства, stats,
+    //    камера, строки *_card / settings_card). Список пересчитывается
+    //    для текущего hass, а не берётся с первого рендера.
+    if (
+      this.trackedEntityIds.some(
+        (id) => oldHass.states[id] !== this.hass.states[id],
+      )
+    ) {
+      return true;
+    }
+
+    // 7. Изменился реестр сущностей (добавлены/удалены сущности устройства)
+    if (oldHass.entities !== this.hass.entities) {
       return true;
     }
 
@@ -339,24 +378,24 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {void} This function does not return anything.
    */
   updated(changedProps) {
+    if (super.updated) {
+      super.updated(changedProps);
+    }
+
+    // Превью в пикере карточек: hass может ещё не быть
+    if (!this.hass) return;
+
     const oldHass = changedProps.get('hass');
-    const oldEntityState = oldHass?.states[this.config.entity]?.state;
-    const newEntityState = this.hass.states[this.config.entity]?.state;
+    const entityId = this.config?.entity;
+    const oldEntityState = oldHass?.states?.[entityId]?.state;
+    const newEntityState = this.hass.states?.[entityId]?.state;
 
     if (
       oldHass &&
       (oldEntityState !== newEntityState ||
         this.settingsCardEntitiesChanged(changedProps))
     ) {
-      this.requestInProgress = false;
-    }
-
-    // Обновляем кеш при смене config или первом рендере
-    if (changedProps.has('config') || !this._entityIds) {
-      this._entityIds = [
-        ...(this.settingsCardEntities || []),
-        ...Object.values(this.cardEntities).flatMap((card) => card.entities),
-      ];
+      this.setRequestInProgress(false);
     }
 
     // Пауза/возобновление анимаций HA-изображения согласно show_animation
@@ -372,9 +411,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   settingsCardEntitiesChanged(changedProperties) {
     const oldHass = changedProperties.get('hass');
-    if (!oldHass || !this._entityIds) return false;
+    if (!oldHass || !this.hass) return false;
 
-    return this._entityIds.some(
+    return this.trackedEntityIds.some(
       (entityId) =>
         oldHass.states[entityId]?.state !== this.hass.states[entityId]?.state,
     );
@@ -396,6 +435,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.setRequestInProgress(false);
   }
 
   /**
@@ -454,16 +494,6 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @return {TemplateResult} The rendered HTML template.
    */
   render() {
-    if (!this.entity) {
-      return html`
-        <ha-card>
-          <div style="padding: 16px; text-align: center; color: var(--secondary-text-color);">
-            ${localize('error.missing_entity')}
-          </div>
-        </ha-card>
-      `;
-    }
-
     // Режим превью — hass ещё не доступен
     if (!this.hass || !this.config?.entity) {
       return html`
@@ -486,7 +516,17 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       `;
     }
 
-    if (!this.entity || this.entity.state === consts.STATE_UNAVAILABLE) {
+    if (!this.entity) {
+      return html`
+        <ha-card>
+          <div style="padding: 16px; text-align: center; color: var(--secondary-text-color);">
+            ${localize('error.missing_entity')}
+          </div>
+        </ha-card>
+      `;
+    }
+
+    if (this.entity.state === consts.STATE_UNAVAILABLE) {
       return html`
         <ha-card>
           <div class="preview not-available">

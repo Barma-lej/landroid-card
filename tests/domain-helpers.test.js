@@ -66,6 +66,17 @@ describe('supportsFeature', () => {
     expect(supportsFeature('lawn_mower', null, 'DOCK')).toBe(true);
   });
 
+  it('hides lawn_mower buttons that do not exist even without a bitmask (#6)', () => {
+    // «Найти» и «Местная уборка» — сервисов vacuum, у lawn_mower их нет
+    for (const features of [0, undefined, null]) {
+      expect(supportsFeature('lawn_mower', features, 'LOCATE')).toBe(false);
+      expect(supportsFeature('lawn_mower', features, 'CLEAN_SPOT')).toBe(false);
+      expect(supportsFeature('lawn_mower', features, 'FAN_SPEED')).toBe(false);
+      expect(supportsFeature('lawn_mower', features, 'TURN_ON')).toBe(false);
+      expect(supportsFeature('lawn_mower', features, 'START')).toBe(true);
+    }
+  });
+
   it('keeps buttons visible for unknown domains', () => {
     expect(supportsFeature('media_player', 4, 'PAUSE')).toBe(true);
   });

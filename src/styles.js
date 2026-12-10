@@ -2,19 +2,26 @@ import { css } from 'lit';
 
 const styles = css`
   :host {
-    --lc-background: var(--lc-card-background, var(--ha-card-background, var(--card-background-color, white)));
-    --lc-primary-text-color: var(--primary-text-color);
-    --lc-secondary-text-color: var(--secondary-text-color);
-    --lc-icon-color: var(--secondary-text-color);
-    --lc-toolbar-background: var(--lc-background);
-    --lc-toolbar-text-color: var(--secondary-text-color);
-    --lc-toolbar-icon-color: var(--secondary-text-color);
-    --lc-divider-color: var(--entities-divider-color, var(--divider-color));
-    --lc-spacing: 4px;
+    /*
+     * Публичные переменные --lc-* задаются темой или card-mod и здесь
+     * не определяются, иначе они перекрыли бы значения из темы.
+     * Внутри карточки используются только приватные --_lc-* с запасными
+     * значениями по умолчанию.
+     */
+    --_lc-background: var(--lc-background, var(--lc-card-background, var(--ha-card-background, var(--card-background-color, white))));
+    --_lc-primary-text-color: var(--lc-primary-text-color, var(--primary-text-color));
+    --_lc-secondary-text-color: var(--lc-secondary-text-color, var(--secondary-text-color));
+    --_lc-icon-color: var(--lc-icon-color, var(--secondary-text-color));
+    --_lc-toolbar-background: var(--lc-toolbar-background, var(--_lc-background));
+    --_lc-toolbar-text-color: var(--lc-toolbar-text-color, var(--secondary-text-color));
+    --_lc-toolbar-icon-color: var(--lc-toolbar-icon-color, var(--secondary-text-color));
+    --_lc-toolbar-border: var(--lc-toolbar-border, 1px solid var(--_lc-divider-color));
+    --_lc-divider-color: var(--lc-divider-color, var(--entities-divider-color, var(--divider-color)));
+    --_lc-spacing: var(--lc-spacing, 4px);
     display: flex;
     flex: 1 1 0%;
     flex-direction: column;
-    background: var(--lc-background);
+    background: var(--_lc-background);
     box-shadow: var(--ha-card-box-shadow, none);
     box-sizing: border-box;
     border-radius: var(--ha-card-border-radius, 12px);
@@ -30,14 +37,14 @@ const styles = css`
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: var(--lc-background);
+    background: var(--_lc-background);
     /* flex: 1;
     position: relative; */
     overflow: hidden;
   }
 
   .preview {
-    /* background: var(--lc-background); */
+    /* background: var(--_lc-background); */
     position: relative;
     text-align: center;
 
@@ -48,10 +55,10 @@ const styles = css`
 
   .tips {
     display: flex;
-    gap: var(--lc-spacing);
+    gap: var(--_lc-spacing);
     flex-grow: 1;
     flex-wrap: wrap;
-    padding: var(--lc-spacing);
+    padding: var(--_lc-spacing);
     justify-content: space-between;
     align-items: center;
 
@@ -141,7 +148,7 @@ const styles = css`
     display: block; /* Или inline-flex, чтобы контейнер был по размеру картинки */
     position: relative;
     overflow: hidden;
-    margin: var(--lc-spacing) auto;
+    margin: var(--_lc-spacing) auto;
     cursor: pointer;
     border-radius: var(--ha-card-border-radius, 12px);
     max-width: 100%;
@@ -152,7 +159,7 @@ const styles = css`
     max-width: 90%;
     max-height: 400px;
     image-rendering: crisp-edges;
-    margin: var(--lc-spacing) auto;
+    margin: var(--_lc-spacing) auto;
     cursor: pointer;
     filter: brightness(0.9);
   }
@@ -193,7 +200,7 @@ const styles = css`
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    margin: var(--lc-spacing) auto;
+    margin: var(--_lc-spacing) auto;
     padding: 6px 14px;
     border-radius: var(--ha-card-border-radius, 12px);
 
@@ -210,7 +217,7 @@ const styles = css`
   .landroid-name {
     text-align: center;
     font-weight: bold;
-    color: var(--lc-primary-text-color);
+    color: var(--_lc-primary-text-color);
     font-size: 16px;
   }
 
@@ -223,25 +230,25 @@ const styles = css`
   }
 
   .status-text {
-    color: var(--lc-secondary-text-color);
+    color: var(--_lc-secondary-text-color);
     /* white-space: nowrap; */
     text-overflow: ellipsis;
     overflow: hidden;
-    /* margin-left: calc(28px + var(--lc-spacing)); */ /* size + margin of spinner */ /* There is no spinner in this case */
+    /* margin-left: calc(28px + var(--_lc-spacing)); */ /* size + margin of spinner */ /* There is no spinner in this case */
   }
 
   .status-text.status-error {
     color: var(--error-color);
   }
 
-  .status ha-circular-progress {
-    --mdc-theme-primary: var(--lc-secondary-text-color) !important;
-    margin-left: var(--lc-spacing);
+  .status ha-spinner {
+    --ha-spinner-indicator-color: var(--_lc-secondary-text-color);
+    margin-left: var(--_lc-spacing);
   }
 
   .not-available .offline {
     text-align: center;
-    color: var(--lc-primary-text-color);
+    color: var(--_lc-primary-text-color);
     font-size: 16px;
   }
 `;

@@ -107,10 +107,143 @@ export function resolveService(domain, action) {
  * @return {boolean}
  */
 export function supportsFeature(domain, features, flag) {
-  if (!features) return true;           // нет битмаски — обратная совместимость
   const domainFeatures = consts.DOMAIN_FEATURES[domain];
   if (!domainFeatures) return true;     // неизвестный домен — не скрываем
   const bit = domainFeatures[flag];
-  if (bit === undefined) return false;  // фича отсутствует в домене — скрываем
+  if (bit === undefined) return false;  // фичи нет в домене — скрываем даже без битмаски
+  if (!features) return true;           // нет битмаски — обратная совместимость
   return (features & bit) !== 0;
+}
+
+// ─── Entities ────────────────────────────────────────────────────────────────
+
+/**
+ * Entity id of an entities-card row: plain string or `{ entity: … }` object.
+ *
+ * @param {string|Object} row
+ * @return {string|undefined}
+ */
+export function rowEntityId(row) {
+  if (typeof row === 'string') return row || undefined;
+  return row?.entity || row?.entity_id || undefined;
+}
+
+/**
+ * All entity ids whose state the card renders, independent of availability.
+ * Used by shouldUpdate() to decide whether a hass update is relevant.
+ *
+ * Includes: main entity, all entities of the device (autodetected tips,
+ * error/zone/schedule/party/lock sensors, settings), user-configured
+ * `*_card` / `settings_card` rows (strings and `{entity}` objects),
+ * `stats` entities of all state groups and the camera.
+ *
+ * @param {Object} config - Card config.
+ * @param {string[]} [deviceEntityIds] - Entity ids of the main entity's device.
+ * @return {string[]} Unique entity ids.
+ */
+export function collectEntityIds(config, deviceEntityIds = []) {
+  if (!config) return [];
+  const ids = new Set();
+  const add = (id) => {
+    if (typeof id === 'string' && id) ids.add(id);
+  };
+
+  add(config.entity);
+  add(config.camera);
+  deviceEntityIds.forEach(add);
+
+  const rowLists = [
+    config.settings_card,
+    config.settings,
+    ...Object.keys(consts.CARD_MAP).map((type) => config[`${type}_card`]),
+  ];
+  rowLists.forEach((rows) => {
+    if (Array.isArray(rows)) rows.forEach((row) => add(rowEntityId(row)));
+  });
+
+  if (isObject(config.stats)) {
+    Object.values(config.stats).forEach((items) => {
+      if (Array.isArray(items)) items.forEach((item) => add(rowEntityId(item)));
+    });
+  }
+
+  return [...ids];
+}
+
+// ─── Stats templates ─────────────────────────────────────────────────────────
+
+/**
+ * Builds the Jinja template sent to `render_template` for a stats item.
+ * `value` is resolved on the HA side (`states()` / `state_attr()`), so HA
+ * tracks the entity and pushes a new result when it changes.
+ *
+ * @param {Object} item - Stats item: { entity, attribute, template, ... }.
+ * @return {string|null} Template string, or null if the item has no template.
+ */
+export function buildStatTemplate(item) {
+  const template = item?.template || item?.value_template;
+  if (!template) return null;
+
+  const entityId = rowEntityId(item);
+  if (!entityId) return template;
+
+  const id = JSON.stringify(entityId);
+  const src = item.attribute
+    ? `state_attr(${id}, ${JSON.stringify(item.attribute)})`
+    : `states(${id})`;
+  return `{% set value = ${src} %}${template}`;
+}
+
+/**
+ * Subscription / render key of a stats item. Contains everything the
+ * rendered result depends on, so editing the template, attribute or entity
+ * creates a new subscription instead of reusing the stale one.
+ *
+ * @param {string} group - Active stats group ('default', 'mowing', …).
+ * @param {number} index - Item index inside the group.
+ * @param {Object} item - Stats item.
+ * @return {string}
+ */
+export function statKey(group, index, item) {
+  return JSON.stringify([
+    group,
+    index,
+    rowEntityId(item) ?? null,
+    item?.attribute ?? null,
+    item?.template || item?.value_template || null,
+  ]);
+}
+
+// ─── Actions ─────────────────────────────────────────────────────────────────
+
+/**
+ * Normalizes an action config for Home Assistant's `hass-action` handler.
+ * Converts legacy formats:
+ * - `{ service, service_data }` without `action` → `perform-action`;
+ * - `action: call-service` → `perform-action`;
+ * - `service` → `perform_action`, `service_data` → `data`.
+ * Other keys (`confirmation`, `target`, `entity`, …) are kept as is.
+ *
+ * @param {Object} action
+ * @return {Object|null} Normalized action, or null if nothing to do.
+ */
+export function normalizeAction(action) {
+  if (!isObject(action)) return null;
+
+  const { service, service_data, ...rest } = action;
+  const result = { ...rest };
+
+  if (!result.action && service) result.action = 'perform-action';
+  if (result.action === 'call-service') result.action = 'perform-action';
+
+  if (result.action === 'perform-action') {
+    if (!result.perform_action && service) result.perform_action = service;
+    if (service_data && result.data === undefined) {
+      const { entity_id, ...data } = service_data;
+      result.data = data;
+      if (entity_id && !result.target) result.target = { entity_id };
+    }
+  }
+
+  return result.action ? result : null;
 }
