@@ -235,6 +235,19 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
   }
 
   /**
+   * Daily progress entity for the toolbar progress bar: `progress_entity`
+   * from the config, otherwise the device's sensor with translation_key
+   * 'daily_progress' (Landroid Cloud).
+   *
+   * @return {Object|undefined} State object.
+   */
+  get progressEntity() {
+    const configured = this.config?.progress_entity;
+    if (configured) return this.hass?.states?.[configured];
+    return this.getEntityByTranslationKey(consts.TK_SENSOR_DAILY_PROGRESS);
+  }
+
+  /**
    * Zone and fan speed selectors for the toolbar.
    *
    * @return {Array<Object>}
@@ -702,9 +715,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
             .settingsEntity="${this.settingsCardEntities}"
             .showSettingsCard="${this.showSettingsCard}"
             .shortcuts="${this.config.shortcuts ?? []}"
-            .dailyProgress="${this.getEntityByTranslationKey(
-              consts.TK_SENSOR_DAILY_PROGRESS,
-            ) || null}"
+            .dailyProgress="${this.progressEntity || null}"
             @lc-action="${(e) =>
               this.handleAction(e, e.detail.action, e.detail)}"
             .selectors=${this.toolbarSelectors}

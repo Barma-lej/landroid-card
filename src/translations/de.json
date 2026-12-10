@@ -70,7 +70,8 @@
     "unavailable_mode_hidden": "Karte ausblenden",
     "show_zone": "Zonenauswahl anzeigen",
     "show_fan_speed": "Saugstärke-Auswahl anzeigen",
-    "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)"
+    "zone_entity": "Zonen-Entität (optional, bei Landroid automatisch erkannt)",
+    "progress_entity": "Fortschritts-Entität (optional, bei Landroid automatisch erkannt)"
   },
   "error": {
     "missing_entity": "Angabe der Entität erforderlich",
