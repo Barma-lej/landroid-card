@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Następny zaplanowany start",
     "party_mode": "Tryb imprezy",
-    "zone": "Strefa"
+    "zone": "Strefa",
+    "battery": "Battery"
   },
   "common": {
     "name": "Karta Landroida",
@@ -60,10 +61,16 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template",
+    "unavailable_mode": "When unavailable",
+    "unavailable_mode_message": "Show a message",
+    "unavailable_mode_winter": "Winter mode (greyed out)",
+    "unavailable_mode_hidden": "Hide the card"
   },
   "error": {
-    "missing_entity": "Określenie encji jest wymagane"
+    "missing_entity": "Określenie encji jest wymagane",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "OSTRZEŻENIE: 'actions' jest zarezerwowane do zastąpienia domyślnych akcji dla istniejących przycisków. Jeśli Twoim zamiarem było dodanie dodatkowych działań, zamiast tego użyj opcji 'shortcuts'."
