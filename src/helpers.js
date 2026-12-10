@@ -382,3 +382,64 @@ export function buildToolbarSelectors({
 
   return selectors;
 }
+
+// ─── Actions editor ──────────────────────────────────────────────────────────
+
+/** Toolbar buttons whose behaviour can be overridden via `actions:`, with feature flag. */
+const OVERRIDABLE_ACTIONS = [
+  [consts.ACTION_START, 'START'],
+  [consts.ACTION_TURN_ON, 'TURN_ON'],
+  [consts.ACTION_PAUSE, 'PAUSE'],
+  [consts.ACTION_DOCK, 'DOCK'],
+  [consts.ACTION_STOP, 'STOP'],
+  [consts.ACTION_LOCATE, 'LOCATE'],
+  [consts.ACTION_CLEAN_SPOT, 'CLEAN_SPOT'],
+  [consts.ACTION_EDGECUT, null],
+];
+
+/**
+ * Keys of `actions:` the visual editor should offer for an entity.
+ * Показываем только кнопки, которые карта реально может отрисовать для
+ * домена/фич сущности, плюс любые ключи, уже заданные в конфиге.
+ *
+ * @param {Object} params
+ * @param {string} [params.domain] - Entity domain (lawn_mower / vacuum).
+ * @param {number} [params.features] - supported_features bitmask.
+ * @param {boolean} [params.edgecut] - Whether the Edgecut button applies.
+ * @param {Object} [params.actions] - Current `actions:` config.
+ * @return {string[]}
+ */
+export function getOverridableActions({
+  domain,
+  features,
+  edgecut = false,
+  actions = {},
+} = {}) {
+  const configured = isObject(actions) ? Object.keys(actions) : [];
+  const canStart = supportsFeature(domain, features, 'START');
+  return OVERRIDABLE_ACTIONS.filter(([key, flag]) => {
+    if (configured.includes(key)) return true;
+    if (key === consts.ACTION_EDGECUT) return edgecut;
+    // turn_on — запасной вариант старта, если START не поддерживается
+    if (key === consts.ACTION_TURN_ON && canStart) return false;
+    return supportsFeature(domain, features, flag);
+  }).map(([key]) => key);
+}
+
+/**
+ * Removes empty overrides from an `actions:` object.
+ * Пустое значение (ui_action «Действие по умолчанию») = вернуть кнопке
+ * стандартное поведение, поэтому ключ удаляется.
+ *
+ * @param {Object} actions
+ * @return {Object|undefined} Cleaned object, or undefined if nothing is left.
+ */
+export function cleanActionsConfig(actions) {
+  if (!isObject(actions)) return undefined;
+  const cleaned = Object.fromEntries(
+    Object.entries(actions).filter(
+      ([, v]) => isObject(v) && Object.keys(v).length > 0,
+    ),
+  );
+  return Object.keys(cleaned).length ? cleaned : undefined;
+}

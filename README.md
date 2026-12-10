@@ -107,9 +107,9 @@ This card can be configured using the Lovelace UI editor.
 5. Choose an `entity`.
 6. You should now see a preview of the card! 🎉
 
-> **Note:** `stats` and `shortcuts` can be configured in the visual editor. `actions` (overriding the default toolbar buttons) is available only in the YAML/Code editor.
+> **Note:** `stats`, `shortcuts` and `actions` can all be configured in the visual editor.
 
-The visual editor is organized into sections: **General**, **Stats**, **Buttons** (shortcuts), **Info** ℹ️, **Statistics** 📊, **Battery** 🔋 and **Settings** ⚙️.
+The visual editor is organized into sections: **General**, **Stats**, **Buttons** (shortcuts), **Actions** (overriding the default toolbar buttons), **Info** ℹ️, **Statistics** 📊, **Battery** 🔋 and **Settings** ⚙️.
 Entity order within each tab can be changed by drag & drop.
 
 A typical example of using this card in YAML configuration:
@@ -295,7 +295,7 @@ stats:
 
 ### `actions` object
 
-Override the default behavior of toolbar buttons. Available keys: `start_mowing`, `edgecut`, `pause`, `dock`.
+Override the default behavior of toolbar buttons. Available keys: `start_mowing`, `turn_on`, `pause`, `dock`, `stop`, `locate`, `clean_spot`, `edgecut`. Each value is a Home Assistant action object. In the visual editor (**Actions** section) only the buttons your entity supports are listed; choose _Default action_ to restore the built-in behavior.
 
 | Name             |   Type   | Description                                     |
 | ---------------- | :------: | ----------------------------------------------- |
