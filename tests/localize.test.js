@@ -1,11 +1,14 @@
 // Локализация: пустая строка для отсутствующего ключа, язык из hass.
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import localize, {
   getLanguage,
   normalizeLanguage,
   setLanguageFromHass,
 } from '../src/localize';
+
+// Неполный перевод: в чешском файле нет attr.battery, чтобы проверить откат на английский
+vi.mock('../src/translations/cs.json', () => ({ attr: {} }));
 
 afterEach(() => setLanguageFromHass({ locale: { language: 'en' } }));
 
@@ -36,7 +39,7 @@ describe('localize', () => {
     setLanguageFromHass({ language: 'de-DE' });
     expect(getLanguage()).toBe('de');
     expect(localize('attr.battery')).toBe('Akku');
-    // ключа ещё нет в чешском файле — берётся английский
+    // ключа нет в (замоканном) чешском файле — берётся английский
     setLanguageFromHass({ locale: { language: 'cs' } });
     expect(localize('attr.battery')).toBe('Battery');
   });

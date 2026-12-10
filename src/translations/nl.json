@@ -10,17 +10,21 @@
     "return_to_base": "Terug naar base",
     "set_fan_speed": "Ventilator snelheid",
     "locate": "Zoek",
-    "clean_spot": "Schoonmaak plek"
+    "clean_spot": "Schoonmaak plek",
+    "select_zone": "Zone",
+    "turn_on": "Inschakelen"
   },
   "attr": {
     "next_scheduled_start": "Volgende geplande start",
     "party_mode": "Party Mode",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Batterij"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid card maakt het mogelijk om uw robotgrasmaaier te besturen en uw aspirator.",
-    "not_available": "Robot is niet bereikbaar"
+    "not_available": "Robot is niet bereikbaar",
+    "winter_storage": "Winterstalling"
   },
   "editor": {
     "image_left": "Afbeelding links",
@@ -31,6 +35,8 @@
     "image_ha": "Home Assistant (standaard, geanimeerd)",
     "image_default": "Ingebouwd (Landroid)",
     "image_custom": "Aangepaste afbeelding",
+    "camera_controls": "Bedieningselementen tonen",
+    "camera_muted": "Gedempt",
     "compact_view": "Compacte weergave",
     "compact_view_aria_label_on": "Compacte weergave aan",
     "compact_view_aria_label_off": "Compacte weergave uit",
@@ -58,10 +64,22 @@
     "tab_stats": "Gegevens",
     "add_stat": "Gegeven toevoegen",
     "stat_editor_title": "Gegevenseditor",
-    "card_entities_note": "Selecteer de entiteiten die u wilt weergeven. Laat leeg voor standaardwaarden."
+    "card_entities_note": "Selecteer de entiteiten die u wilt weergeven. Laat leeg voor standaardwaarden.",
+    "template": "Sjabloon",
+    "unavailable_mode": "Indien niet beschikbaar",
+    "unavailable_mode_message": "Toon een melding",
+    "unavailable_mode_winter": "Wintermodus (grijs weergegeven)",
+    "unavailable_mode_hidden": "Kaart verbergen",
+    "show_zone": "Toon zonekiezer",
+    "show_fan_speed": "Toon keuze ventilatorsnelheid",
+    "zone_entity": "Zone-entiteit (optioneel, automatisch gedetecteerd voor Landroid)",
+    "tab_actions": "Acties",
+    "actions_note": "Overschrijf wat de standaardknoppen van de werkbalk doen. \"Standaardactie\" behoudt het ingebouwde gedrag.",
+    "progress_entity": "Voortgangsentiteit (optioneel, automatisch gedetecteerd voor Landroid)"
   },
   "error": {
-    "missing_entity": "Opgeven van een entiteit is vereist!"
+    "missing_entity": "Opgeven van een entiteit is vereist!",
+    "entity_not_found": "Entiteit niet gevonden: {entity}"
   },
   "warning": {
     "actions_array": "WAARSCHUWING: 'actions' is gereserveerd om standaardacties voor bestaande knoppen te overschrijven. Als het uw bedoeling was om extra acties toe te voegen, gebruikt u in plaats daarvan de optie 'shortcuts'."

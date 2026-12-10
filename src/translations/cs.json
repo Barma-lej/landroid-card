@@ -10,17 +10,21 @@
     "return_to_base": "Návrat do stanice",
     "set_fan_speed": "Rychlost ventilatoru",
     "locate": "Najít",
-    "clean_spot": "Vyčistit místo"
+    "clean_spot": "Vyčistit místo",
+    "select_zone": "Zóna",
+    "turn_on": "Zapnout"
   },
   "attr": {
     "next_scheduled_start": "Příští plánovaný start",
     "party_mode": "Party mód",
-    "zone": "Zóna"
+    "zone": "Zóna",
+    "battery": "Baterie"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid karta vám umožní ovládat robotickou sekačku a vysavač.",
-    "not_available": "Robot není dostupný"
+    "not_available": "Robot není dostupný",
+    "winter_storage": "Zimní uskladnění"
   },
   "editor": {
     "image_left": "Obrázek vlevo",
@@ -60,10 +64,22 @@
     "tab_stats": "Ukazatele",
     "add_stat": "Přidat ukazatel",
     "stat_editor_title": "Editor ukazatelů",
-    "card_entities_note": "Ponechte prázdné pro použití výchozích hodnot. Přidejte přípony pro přepsání."
+    "card_entities_note": "Ponechte prázdné pro použití výchozích hodnot. Přidejte přípony pro přepsání.",
+    "template": "Šablona",
+    "unavailable_mode": "Když není dostupný",
+    "unavailable_mode_message": "Zobrazit zprávu",
+    "unavailable_mode_winter": "Zimní režim (zašedlé)",
+    "unavailable_mode_hidden": "Skrýt kartu",
+    "show_zone": "Zobrazit výběr zóny",
+    "show_fan_speed": "Zobrazit výběr rychlosti ventilátoru",
+    "zone_entity": "Entita zóny (volitelné, u Landroidu se zjistí automaticky)",
+    "tab_actions": "Akce",
+    "actions_note": "Přepíše chování standardních tlačítek panelu. „Výchozí akce“ zachová vestavěné chování.",
+    "progress_entity": "Entita průběhu (volitelné, u Landroidu se zjistí automaticky)"
   },
   "error": {
-    "missing_entity": "Zadání entity je povinné!"
+    "missing_entity": "Zadání entity je povinné!",
+    "entity_not_found": "Entita nenalezena: {entity}"
   },
   "warning": {
     "actions_array": "VAROVÁNÍ: 'actions' je vyhrazeno pro přepsání výchozích akcí u stávajících tlačítek. Pokud jste chtěli přidat další akce, použijte místo toho možnost 'shortcuts'."

@@ -10,17 +10,21 @@
     "return_to_base": "Tilbage til base",
     "set_fan_speed": "Blæserhastighed",
     "locate": "Find",
-    "clean_spot": "Rens plet"
+    "clean_spot": "Rens plet",
+    "select_zone": "Zone",
+    "turn_on": "Tænd"
   },
   "attr": {
     "next_scheduled_start": "Næste planlagte start",
     "party_mode": "Festtilstand",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Batteri"
   },
   "common": {
     "name": "Landroid Card",
     "description": "Landroid-kortet giver dig mulighed for at styre din robotplæneklipper og vask.",
-    "not_available": "Roboten er ikke tilgængelig"
+    "not_available": "Roboten er ikke tilgængelig",
+    "winter_storage": "Vinteropbevaring"
   },
   "editor": {
     "image_left": "Billede til venstre",
@@ -60,10 +64,22 @@
     "tab_stats": "Værdier",
     "add_stat": "Tilføj værdi",
     "stat_editor_title": "Værdiredigering",
-    "card_entities_note": "Efterlad tom for at bruge standardindstillinger. Tilføj suffikser for at tilsidesætte."
+    "card_entities_note": "Efterlad tom for at bruge standardindstillinger. Tilføj suffikser for at tilsidesætte.",
+    "template": "Skabelon",
+    "unavailable_mode": "Når utilgængelig",
+    "unavailable_mode_message": "Vis en besked",
+    "unavailable_mode_winter": "Vintertilstand (nedtonet)",
+    "unavailable_mode_hidden": "Skjul kortet",
+    "show_zone": "Vis zonevælger",
+    "show_fan_speed": "Vis vælger for blæserhastighed",
+    "zone_entity": "Zone-enhed (valgfri, registreres automatisk for Landroid)",
+    "tab_actions": "Handlinger",
+    "actions_note": "Tilsidesæt, hvad standardknapperne på værktøjslinjen gør. \"Standardhandling\" bevarer den indbyggede adfærd.",
+    "progress_entity": "Fremskridts-enhed (valgfri, registreres automatisk for Landroid)"
   },
   "error": {
-    "missing_entity": "Angivelse af enhed er påkrævet!"
+    "missing_entity": "Angivelse af enhed er påkrævet!",
+    "entity_not_found": "Enhed ikke fundet: {entity}"
   },
   "warning": {
     "actions_array": "ADVARSEL: 'actions' er reserveret til at tilsidesætte standardhandlinger for eksisterende knapper. Hvis din hensigt var at tilføje yderligere handlinger, skal du bruge 'shortcuts'-indstillingen i stedet."
