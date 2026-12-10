@@ -192,6 +192,12 @@ const styles = css`
     opacity: 25%;
   }
 
+  .tips .tip:focus-visible,
+  .metadata:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
+
   .metadata {
     position: relative;
     overflow: hidden;

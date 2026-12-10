@@ -1,6 +1,7 @@
 import { LitElement, html, nothing, css } from 'lit';
 import * as consts from '../constants';
 import localize from '../localize';
+import { clickOnActivationKey } from '../helpers';
 
 class LandroidButton extends LitElement {
   static get styles() {
@@ -11,6 +12,11 @@ class LandroidButton extends LitElement {
 
       .tip {
         cursor: pointer;
+      }
+
+      .tip:focus-visible {
+        outline: 2px solid var(--primary-color);
+        border-radius: 4px;
       }
 
       ha-icon {
@@ -51,11 +57,19 @@ class LandroidButton extends LitElement {
     if (!this.action) return nothing;
 
     const icon = consts.ACTION_BUTTONS[this.action]?.icon;
-    const title = localize(`action.${this.action}`);
+    const title = localize(`action.${this.action}`) || this.action;
 
     if (this.asIcon) {
       return html`
-        <div class="tip" title="${title}" @click="${this._handleClick}">
+        <div
+          class="tip"
+          role="button"
+          tabindex="0"
+          title="${title}"
+          aria-label="${title}"
+          @click="${this._handleClick}"
+          @keydown="${clickOnActivationKey}"
+        >
           <ha-icon icon="${icon}"></ha-icon>
         </div>
       `;

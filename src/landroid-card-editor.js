@@ -3,7 +3,7 @@ import { fireEvent } from 'custom-card-helpers';
 import { defaultConfig } from './defaults';
 import { CARD_MAP, DEVICE_CLASS_MAP, SUPPORTED_DOMAINS, STATE_UNAVAILABLE } from './constants';
 import style from './style-editor';
-import localize from './localize';
+import localize, { setLanguageFromHass } from './localize';
 import './elements/lc-stats-editor';
 import './elements/lc-sub-element-editor';
 import './elements/lc-shortcuts-editor';
@@ -526,6 +526,11 @@ export default class LandroidCardEditor extends LitElement {
     this.config = newConfig;
     fireEvent(this, 'config-changed', { config: this.config });
   };
+
+  willUpdate(changedProps) {
+    super.willUpdate?.(changedProps);
+    if (changedProps.has('hass')) setLanguageFromHass(this.hass);
+  }
 
   render() {
     if (!this.hass || !this.config) return nothing;

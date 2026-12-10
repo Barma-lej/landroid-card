@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Next scheduled start",
     "party_mode": "Party Mode",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Battery"
   },
   "common": {
     "name": "Landroid Card",
@@ -60,10 +61,12 @@
     "tab_stats": "Stats",
     "add_stat": "Add Stat",
     "stat_editor_title": "Stat Editor",
-    "card_entities_note": "Leave empty to use defaults. Add entities to override."
+    "card_entities_note": "Leave empty to use defaults. Add entities to override.",
+    "template": "Template"
   },
   "error": {
-    "missing_entity": "Specifying entity is required!"
+    "missing_entity": "Specifying entity is required!",
+    "entity_not_found": "Entity not found: {entity}"
   },
   "warning": {
     "actions_array": "WARNING: 'actions' is reserved to override default actions for existing buttons. If your intention was to add additional actions, use the 'shortcuts' option instead."

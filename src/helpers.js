@@ -247,3 +247,20 @@ export function normalizeAction(action) {
 
   return result.action ? result : null;
 }
+
+// ─── Accessibility ───────────────────────────────────────────────────────────
+
+/**
+ * Keydown handler for clickable non-button elements (`role="button"`).
+ * Enter or Space triggers the element's own click handler, so mouse and
+ * keyboard share one code path.
+ *
+ * @param {KeyboardEvent} ev
+ * @return {void}
+ */
+export function clickOnActivationKey(ev) {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  if (ev.target !== ev.currentTarget) return;
+  ev.preventDefault();
+  ev.currentTarget.click();
+}

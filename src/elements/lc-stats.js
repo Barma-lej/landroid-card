@@ -1,5 +1,10 @@
 import { LitElement, html, nothing, css } from 'lit';
-import { buildStatTemplate, rowEntityId, statKey } from '../helpers';
+import {
+  buildStatTemplate,
+  clickOnActivationKey,
+  rowEntityId,
+  statKey,
+} from '../helpers';
 
 class LandroidStats extends LitElement {
   static get properties() {
@@ -33,6 +38,10 @@ class LandroidStats extends LitElement {
         text-align: center;
         border-right: 1px solid var(--_lc-divider-color);
         flex-grow: 1;
+      }
+      .stats-block:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
       }
       .stats-block:last-of-type {
         border-right: 0px;
@@ -202,7 +211,10 @@ class LandroidStats extends LitElement {
             <div
               class="stats-block"
               data-entity-id=${entityId || ''}
+              role=${entityId ? 'button' : nothing}
+              tabindex=${entityId ? '0' : nothing}
               @click=${() => this._handleMore(entityId)}
+              @keydown=${clickOnActivationKey}
             >
               <ha-ripple></ha-ripple>
               <span class="stats-value">${displayValue} ${unit}</span>

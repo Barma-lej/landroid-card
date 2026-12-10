@@ -3,6 +3,27 @@
 <!-- CalVer: YYYY.M.N — year.month.release_number_in_month -->
 <!-- Example: 2026.4.0 = first release of April 2026 -->
 
+## Unreleased
+
+### 🐛 Bug Fixes
+
+* **Stats templates, entity tracking, request indicator, actions, preview without `hass`, vacuum-only buttons, spinner and theme variables** ([#839](https://github.com/Barma-lej/landroid-card/pull/839)). Actions, including `toggle`, `assist` and `confirmation`, now run through Home Assistant's `hass-action`.
+* **Language follows the Home Assistant profile** (`hass.locale.language`) instead of the browser language.
+* **No hard-coded Russian labels** in the stat and shortcut editors: English fallbacks and a translated "Template" label.
+* **`localize()` returns an empty string for a missing key**, so fallbacks work. Added the missing `attr.battery` label.
+* **Error sensor in `unknown` state** is no longer shown as an error in red.
+* **Renamed or deleted entity:** the card now says "Entity not found: …" instead of "Specifying entity is required!".
+
+### ♿ Accessibility
+
+* Top info buttons, the name/status block and `stats` blocks can be focused with Tab and activated with Enter or Space, with a visible focus ring.
+* Robot images have `alt` text with the name and state.
+
+### 📝 Docs & CI
+
+* README: fixed the main YAML example, `show_name` and `--lc-spacing` defaults, editor support for `stats` and `shortcuts`, vacuum support in requirements, license link.
+* CI runs lint, unit tests and the build on every push and pull request.
+
 ## 🎛️ v2026.10.0 Visual Shortcuts Editor & UI Improvements
 
 ### ✨ Visual Editor for Toolbar Shortcuts (Buttons)
@@ -69,7 +90,8 @@ The `stats` configuration now features a full-fledged visual editor built to mod
 * **Fix Domain Resolution in Card Templates:** Resolved a bug in `renderCardStatus` where `card.entity?.domain` caused undefined lookups for lawn mower-specific states.
 * **Fix Entity Name Trimming (`getEntityName`):** Fixed a bug where entities lost their first space (e.g. `Battery level` becoming `Batterylevel`) when the device had no `friendly_name`.
 * **Reverse Tabnabbing Protection:** Added `noopener,noreferrer` flags to external URLs opened via `window.open` in the `url` action.
-* **Safe Internal Routing in `navigate` Action:** Added validation and sanitization for `action: navigate`. External URLs passed by mistake are safely opened in a new window instead of breaking `history.pushState`.
+* ~~**Safe Internal Routing in `navigate` Action:** Added validation and sanitization for `action: navigate`. External URLs passed by mistake are safely opened in a new window instead of breaking `history.pushState`.~~
+  _Correction: this check was never shipped. Since 2026.12.0 all actions, including `navigate` and `url`, are handled by Home Assistant itself via `hass-action`._
 
 ***
 
