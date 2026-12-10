@@ -64,18 +64,18 @@ export class LandroidStatSubElementEditor extends LitElement {
   _computeLabelCallback = (schema) => {
     switch (schema.name) {
       case 'entity':
-        return this.hass?.localize?.('ui.components.entity.entity-picker.entity') || 'Объект';
+        return this.hass?.localize?.('ui.components.entity.entity-picker.entity') || 'Entity';
       case 'name':
-        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.name') || 'Название';
+        return this.hass?.localize?.('ui.dialogs.helper_settings.generic.name') || 'Name';
       case 'unit':
         return (
           this.hass?.localize?.('ui.dialogs.helper_settings.input_number.unit_of_measurement') ||
-          'Единица измерения'
+          'Unit of measurement'
         );
       case 'attribute':
-        return `${this.hass?.localize?.('ui.components.selectors.attribute.attribute') || 'Атрибут'} (${this.hass?.localize?.('ui.panel.lovelace.editor.card.config.optional') || 'опционально'})`;
+        return `${this.hass?.localize?.('ui.components.selectors.attribute.attribute') || 'Attribute'} (${this.hass?.localize?.('ui.panel.lovelace.editor.card.config.optional') || 'optional'})`;
       case 'template':
-        return `Шаблон (${this.hass?.localize?.('ui.panel.lovelace.editor.card.config.optional') || 'опционально'})`;
+        return `${localize('editor.template') || 'Template'} (${this.hass?.localize?.('ui.panel.lovelace.editor.card.config.optional') || 'optional'})`;
       default:
         return schema.name;
     }
@@ -147,18 +147,18 @@ export class LandroidStatSubElementEditor extends LitElement {
     const data = this.item || {};
 
     return html`
-      <!-- Хедер в точности по скриншоту 2 -->
+      <!-- Header -->
       <div class="ha-header-bar">
         <ha-icon-button
           class="back-btn"
-          .title=${this.hass?.localize?.('ui.common.back') || 'Назад'}
+          .title=${this.hass?.localize?.('ui.common.back') || 'Back'}
           @click=${() => this.dispatchEvent(new CustomEvent('go-back', { bubbles: true, composed: true }))}
         >
           <ha-svg-icon .path=${CHEVRON_LEFT}></ha-svg-icon>
         </ha-icon-button>
 
         <span class="title">
-          ${localize('editor.stat_editor_title') || 'Редактор показателя'}
+          ${localize('editor.stat_editor_title') || 'Stat Editor'}
         </span>
 
         <!-- Кнопка переключения YAML / Визуальный редактор -->
@@ -196,7 +196,7 @@ export class LandroidStatSubElementEditor extends LitElement {
             <ha-expansion-panel outlined expanded>
               <ha-svg-icon slot="leading-icon" .path=${CONTENT_ICON}></ha-svg-icon>
               <div slot="header" role="heading" aria-level="3">
-                ${this.hass?.localize?.('ui.panel.lovelace.editor.card.heading.content') || 'Содержимое'}
+                ${this.hass?.localize?.('ui.panel.lovelace.editor.card.heading.content') || 'Content'}
               </div>
               <div class="content">
                 <ha-form

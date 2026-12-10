@@ -1,15 +1,16 @@
 import { LitElement, html } from 'lit';
-import localize from './localize';
+import localize, { getLanguage, setLanguageFromHass } from './localize';
 import styles from './styles';
 import { version } from '../package.json';
 import './landroid-card-editor';
 import {
+  clickOnActivationKey,
   collectEntityIds,
   getEntityDomain,
   isSupportedEntity,
 } from './helpers';
 import * as consts from './constants';
-import { DEFAULT_LANG, defaultConfig } from './defaults';
+import { defaultConfig } from './defaults';
 import LandroidCardEditor from './landroid-card-editor';
 import { ActionsMixin } from './card/actions-mixin';
 import { DiscoveryMixin } from './card/discovery-mixin';
@@ -24,23 +25,6 @@ import './elements/lc-toolbar';
 import './elements/lc-stats';
 
 const editorName = 'landroid-card-editor';
-const ALLOWED_LANGS = [
-  'en',
-  'de',
-  'ru',
-  'fr',
-  'es',
-  'nl',
-  'pl',
-  'it',
-  'hu',
-  'cs',
-  'da',
-  'sv',
-  'et',
-  'sl',
-];
-
 customElements.define(editorName, LandroidCardEditor);
 
 console.info(
@@ -134,16 +118,8 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    * @example 'en' for English, 'nl' for Dutch, etc.
    */
   get lang() {
-    const storedLanguage = localStorage.getItem('selectedLanguage');
-    const rawLang = (
-      this.hass?.locale?.language ||
-      storedLanguage ||
-      DEFAULT_LANG
-    )
-      .split('-')[0]
-      .toLowerCase();
-
-    return ALLOWED_LANGS.includes(rawLang) ? rawLang : DEFAULT_LANG;
+    setLanguageFromHass(this.hass);
+    return getLanguage();
   }
 
   /**
@@ -153,7 +129,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
    */
   get RTL() {
     const langTranslations =
-      this.hass?.translationMetadata?.translations?.[this.lang];
+      this.hass?.translationMetadata?.translations?.[
+        this.hass?.locale?.language ?? this.hass?.language
+      ];
     return langTranslations?.isRTL ? 'rtl' : 'ltr';
   }
 
@@ -485,6 +463,9 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     if (super.willUpdate) {
       super.willUpdate(changedProps);
     }
+    if (changedProps.has('hass')) {
+      setLanguageFromHass(this.hass);
+    }
     await this._resolveMediaImage(changedProps);
   }
 
@@ -504,6 +485,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
                 style="height: ${this.imageSize}px;"
                 class="landroid docked"
                 src="${this.image}"
+                alt=""
               />
             </div>
             <div class="metadata">
@@ -520,7 +502,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
       return html`
         <ha-card>
           <div style="padding: 16px; text-align: center; color: var(--secondary-text-color);">
-            ${localize('error.missing_entity')}
+            ${localize('error.entity_not_found', '{entity}', this.config.entity)}
           </div>
         </ha-card>
       `;
@@ -554,7 +536,13 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
         )}
         <div class="preview">
           ${this.renderCameraOrImage(state)}
-          <div class="metadata" @click=${this.handleMore}>
+          <div
+            class="metadata"
+            role="button"
+            tabindex="0"
+            @click=${this.handleMore}
+            @keydown=${clickOnActivationKey}
+          >
             <ha-ripple></ha-ripple>
             ${this.renderName()} ${this.renderStatus()}
           </div>

@@ -78,6 +78,19 @@ export const ImageMixin = (superClass) =>
     }
 
     /**
+     * Alternative text for the robot image: its name and current state.
+     *
+     * @return {string}
+     */
+    get imageAlt() {
+      const entity = this.entity;
+      if (!entity) return '';
+      const name = entity.attributes?.friendly_name || entity.entity_id;
+      const state = this.hass?.formatEntityState?.(entity) ?? entity.state;
+      return state ? `${name}: ${state}` : name;
+    }
+
+    /**
      * CSS style string to position the image on the left or not.
      *
      * @return {string}
@@ -128,6 +141,7 @@ export const ImageMixin = (superClass) =>
               style="height: ${this.imageSize}px; ${this.imageLeft}"
               class="landroid ${this.showAnimation ? state : ''}"
               src="${this.image}"
+              alt=${this.imageAlt}
               @click=${this.handleMore}
             />
           </div>
@@ -165,6 +179,8 @@ export const ImageMixin = (superClass) =>
         <div
           class="ha-state-image"
           style="height: ${this.imageSize}px; ${this.imageLeft}"
+          role="img"
+          aria-label=${this.imageAlt}
           @click=${this.handleMore}
         >
           <ha-ripple></ha-ripple>
@@ -198,6 +214,7 @@ export const ImageMixin = (superClass) =>
             style="height: ${this.imageSize}px; ${this.imageLeft}"
             class="landroid ${this.showAnimation ? state : ''}"
             src="${defaultImage}"
+            alt=${this.imageAlt}
             @click=${this.handleMore}
           />
         </div>

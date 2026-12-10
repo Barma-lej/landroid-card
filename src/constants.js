@@ -105,6 +105,7 @@ export const DOMAIN_FEATURES = {
 // States
 // 1. Backward compatibility for editor
 export const STATE_UNAVAILABLE = 'unavailable';
+export const STATE_UNKNOWN = 'unknown';
 
 // 2. Common states (shared by all domains)
 export const COMMON_STATES = {

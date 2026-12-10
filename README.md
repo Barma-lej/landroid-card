@@ -16,12 +16,12 @@
 
 ## Requirements
 
-- A Home Assistant integration providing a `lawn_mower` entity (see [Compatible integrations](#compatible-integrations) below).
+- A Home Assistant integration providing a `lawn_mower` or `vacuum` entity (see [Compatible integrations](#compatible-integrations) below).
 - To view sensor values, you must enable them in the device settings — most are disabled by default.
 
 ## Compatible integrations
 
-Landroid Card works with any Home Assistant integration that exposes a `lawn_mower` entity.
+Landroid Card works with any Home Assistant integration that exposes a `lawn_mower` or `vacuum` entity.
 Auto-discovery of battery, info, and statistics sensors works best when the integration follows
 [Landroid Cloud][landroid-cloud] translation key conventions
 (see [`src/constants.js`](./src/constants.js)). For other integrations, a `device_class`-based
@@ -107,9 +107,9 @@ This card can be configured using the Lovelace UI editor.
 5. Choose an `entity`.
 6. You should now see a preview of the card! 🎉
 
-> **Note:** `actions`, `shortcuts`, and `stats` are not yet supported in the visual editor — use the YAML/Code editor for these options.
+> **Note:** `stats` and `shortcuts` can be configured in the visual editor. `actions` (overriding the default toolbar buttons) is available only in the YAML/Code editor.
 
-The visual editor is organized into tabs: **General**, **Battery** 🔋, **Info** ℹ️, **Statistics** 📊, and **Settings** ⚙️.
+The visual editor is organized into sections: **General**, **Stats**, **Buttons** (shortcuts), **Info** ℹ️, **Statistics** 📊, **Battery** 🔋 and **Settings** ⚙️.
 Entity order within each tab can be changed by drag & drop.
 
 A typical example of using this card in YAML configuration:
@@ -157,16 +157,6 @@ stats:
     - entity: sensor.mower_pitch
       name: Pitch
       unit: °
-  - entity: sensor.mower_roll
-    name: Roll
-    unit: °
-    states:
-      - mowing
-  - entity: sensor.mower_pitch
-    name: Pitch
-    unit: °
-    states:
-      - mowing
 ```
 
 Here is an explanation of each option:
@@ -174,7 +164,7 @@ Here is an explanation of each option:
 | Name              |   Type    | Default | Description                                                                       |
 | ----------------- | :-------: | ------- | --------------------------------------------------------------------------------- |
 | `type`            | `string`  | `custom:landroid-card` | Type of the card — must be                                         |
-| `entity`          | `string`  | **Required** | An `entity_id` within the `lawn_mower` domain                                |
+| `entity`          | `string`  | **Required** | An `entity_id` within the `lawn_mower` or `vacuum` domain                    |
 | `camera`          | `string`  | Optional | An `entity_id` within the `camera` domain, for displaying the live camera stream |
 | `camera_view`     | `string`  | `auto`   | Camera stream mode: `auto` (let HA decide) or `live` (force live stream)         |
 | `camera_controls` | `boolean` | `false`  | Show video playback controls on the camera stream                                |
@@ -184,7 +174,7 @@ Here is an explanation of each option:
 | `image_left`      | `boolean` | `false`  | Show the image on the left side                                                  |
 | `show_animation`  | `boolean` | `true`   | Show image animation while mowing or returning                                   |
 | `show_edgecut`    | `boolean` | `true`   | Show the edgecut button on the toolbar                                           |
-| `show_name`       | `boolean` | `false`  | Show the friendly name of the mower                                              |
+| `show_name`       | `boolean` | `true`   | Show the friendly name of the mower                                              |
 | `show_status`     | `boolean` | `true`   | Show the current status of the mower                                             |
 | `show_toolbar`    | `boolean` | `true`   | Show the toolbar with action buttons                                             |
 | `compact_view`    | `boolean` | `false`  | Use a compact view without an image                                              |
@@ -382,7 +372,7 @@ This card can be styled by changing the values of these CSS variables (globally 
 | `--lc-toolbar-text-color`   | `var(--secondary-text-color)`                                    | Color of toolbar text                |
 | `--lc-toolbar-icon-color`   | `var(--secondary-text-color)`                                    | Color of toolbar icons               |
 | `--lc-divider-color`        | `var(--entities-divider-color, var(--divider-color))`            | Color of dividers                    |
-| `--lc-spacing`              | `10px`                                                           | Padding and margin inside the card   |
+| `--lc-spacing`              | `4px`                                                            | Padding and margin inside the card   |
 
 ### Styling via a theme
 
@@ -464,7 +454,7 @@ Please see the list of [contributors](https://github.com/Barma-lej/landroid-card
 
 ## License
 
-[MIT License](./LICENSE)
+[MIT License](./LICENSE.md)
 
 **💡 Tip:** If you like this project, buy me a cup of ☕️ or 🥤:
 

@@ -15,7 +15,8 @@
   "attr": {
     "next_scheduled_start": "Nächster Mähstart",
     "party_mode": "Party Modus",
-    "zone": "Zone"
+    "zone": "Zone",
+    "battery": "Akku"
   },
   "common": {
     "name": "Landroid Card",
@@ -60,10 +61,12 @@
     "tab_stats": "Kennzahlen",
     "add_stat": "Kennzahl hinzufügen",
     "stat_editor_title": "Kennzahlen-Editor",
-    "card_entities_note": "Entitäten zum Anzeigen auswählen. Leer lassen für Standardwerte."
+    "card_entities_note": "Entitäten zum Anzeigen auswählen. Leer lassen für Standardwerte.",
+    "template": "Vorlage"
   },
   "error": {
-    "missing_entity": "Angabe der Entität erforderlich"
+    "missing_entity": "Angabe der Entität erforderlich",
+    "entity_not_found": "Entität nicht gefunden: {entity}"
   },
   "warning": {
     "actions_array": "WARNUNG: 'actions' ist reserviert, um Standardaktionen für vorhandene Schaltflächen zu überschreiben. Wenn Sie zusätzliche Aktionen hinzufügen wollten, verwenden Sie stattdessen die Option 'shortcuts'."
