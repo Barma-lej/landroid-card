@@ -412,6 +412,7 @@ Animations are applied only to the `image` property. Here's how they look:
 
 This card supports translations. Please help add more translations and improve existing ones. Here's a list of supported languages:
 
+- العربية (Arabic)
 - Čeština (Czech)
 - Dansk (Danish)
 - Deutsch (German)
