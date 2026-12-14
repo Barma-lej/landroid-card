@@ -3,6 +3,26 @@
 <!-- CalVer: YYYY.M.N — year.month.release_number_in_month -->
 <!-- Example: 2026.4.0 = first release of April 2026 -->
 
+## 🚧 Unreleased
+
+### 🐛 Bug Fixes
+
+* **Request indicator no longer causes an extra render** ([#859](https://github.com/Barma-lej/landroid-card/pull/859)). The indicator is now reset in `willUpdate()` instead of `updated()`, so the new value lands in the same render and Lit no longer logs the change-in-update warning.
+
+### 🌍 Translations
+
+* **Arabic (`ar`) translation** ([#857](https://github.com/Barma-lej/landroid-card/pull/857)), thanks to @A-AL-ANAZI.
+
+### 📝 Docs, CI & Maintenance
+
+* Updated `custom-card-helpers` to 2.2.1.
+* Updated dev dependencies: `@rollup/plugin-image` 3.1.0, `@rollup/plugin-json` 6.2.0, `@rollup/plugin-node-resolve` 16.1.0, `@rollup/plugin-terser` 1.1.0, `eslint` 10.17.0, `eslint-config-prettier` 10.2.0, `globals` 17.15.0, `prettier` 3.10.3, `rimraf` 6.1.5, `rollup` 4.71.0, `vitest` 5.1.2.
+* GitHub Actions: `actions/stale` 9 → 11.
+
+***
+
+**Full Changelog**: https://github.com/Barma-lej/landroid-card/compare/v2026.12.0...dev
+
 ## ❄️ v2026.12.0 Winter Mode, Zone & Fan Speed Selectors, Actions Editor
 
 ### ✨ New Features
