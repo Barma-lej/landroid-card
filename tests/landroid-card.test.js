@@ -135,6 +135,24 @@ describe('request indicator (#3)', () => {
     expect(card.requestInProgress).toBe(false);
   });
 
+  it('clears the indicator in the same render as the state change', async () => {
+    const hass = deviceHass();
+    const card = makeCard({}, hass);
+    document.body.appendChild(card);
+    await card.updateComplete;
+
+    card.setRequestInProgress(true);
+    await card.updateComplete;
+
+    const renderSpy = vi.spyOn(card, 'render');
+    card.hass = withState(hass, MOWER, 'mowing');
+    await card.updateComplete;
+
+    expect(card.requestInProgress).toBe(false);
+    expect(card.isUpdatePending).toBe(false);
+    expect(renderSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('times out if the state never changes', async () => {
     const hass = deviceHass();
     const card = makeCard({}, hass);
