@@ -494,21 +494,32 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     // Превью в пикере карточек: hass может ещё не быть
     if (!this.hass) return;
 
+    // Пауза/возобновление анимаций HA-изображения согласно show_animation
+    this._syncHaAnimations();
+  }
+
+  /**
+   * Гасит индикатор запроса, когда пришло новое состояние основной сущности
+   * или одной из отслеживаемых. Вызывается из willUpdate (до рендера), чтобы
+   * смена requestInProgress попала в текущий рендер, а не планировала новый.
+   *
+   * @param {Map} changedProps - Map of changed properties.
+   * @return {void}
+   */
+  _clearRequestOnStateChange(changedProps) {
     const oldHass = changedProps.get('hass');
+    if (!oldHass || !this.hass) return;
+
     const entityId = this.config?.entity;
-    const oldEntityState = oldHass?.states?.[entityId]?.state;
+    const oldEntityState = oldHass.states?.[entityId]?.state;
     const newEntityState = this.hass.states?.[entityId]?.state;
 
     if (
-      oldHass &&
-      (oldEntityState !== newEntityState ||
-        this.settingsCardEntitiesChanged(changedProps))
+      oldEntityState !== newEntityState ||
+      this.settingsCardEntitiesChanged(changedProps)
     ) {
       this.setRequestInProgress(false);
     }
-
-    // Пауза/возобновление анимаций HA-изображения согласно show_animation
-    this._syncHaAnimations();
   }
 
   /**
@@ -616,6 +627,7 @@ class LandroidCard extends ActionsMixin(DiscoveryMixin(ImageMixin(LitElement))) 
     }
     if (changedProps.has('hass')) {
       setLanguageFromHass(this.hass);
+      this._clearRequestOnStateChange(changedProps);
     }
     await this._resolveMediaImage(changedProps);
   }
