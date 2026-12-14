@@ -2,6 +2,7 @@
 // https://github.com/custom-cards/boilerplate-card/blob/master/src/localize/localize.ts
 
 // Sorted alphabetically
+import * as ar from './translations/ar.json';
 import * as cs from './translations/cs.json';
 import * as da from './translations/da.json';
 import * as de from './translations/de.json';
@@ -19,7 +20,7 @@ import * as sv from './translations/sv.json';
 
 import { DEFAULT_LANG } from './defaults';
 
-var languages = { cs, da, de, en, et, es, fr, hu, it, nl, pl, ru, sl, sv };
+var languages = { ar, cs, da, de, en, et, es, fr, hu, it, nl, pl, ru, sl, sv };
 
 let currentLanguage = null;
 
