@@ -3,7 +3,7 @@
 <!-- CalVer: YYYY.M.N — year.month.release_number_in_month -->
 <!-- Example: 2026.4.0 = first release of April 2026 -->
 
-## 🚧 Unreleased
+## 🚧 v2026.12.1 Arabic translation, Bug fixes
 
 ### 🐛 Bug Fixes
 
@@ -21,7 +21,7 @@
 
 ***
 
-**Full Changelog**: https://github.com/Barma-lej/landroid-card/compare/v2026.12.0...dev
+**Full Changelog**: https://github.com/Barma-lej/landroid-card/compare/v2026.12.0...v2026.12.1
 
 ## ❄️ v2026.12.0 Winter Mode, Zone & Fan Speed Selectors, Actions Editor
 
